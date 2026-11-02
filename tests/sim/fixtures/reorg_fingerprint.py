@@ -16,16 +16,16 @@ from pathlib import Path
 
 import numpy as np
 
-# 两种布局下同一个模块的导入名
+# 两种布局下同一个模块的导入名；new 对应根目录主程序 + PAmodel/plots 分包。
 MODULES = {
-    'cp':            ('CP_ofdm_mainV6',  'rf_copilot.sim.legacy.cp_ofdm_v6'),
-    'dft':           ('DFT_ofdm_mainV2', 'rf_copilot.sim.legacy.dft_ofdm_v2'),
-    'pa':            ('apply_pa_model',  'rf_copilot.sim.pa'),
-    'pa_huawei':     ('plotPA_HUAWEI',   'rf_copilot.plots.pa_huawei'),
-    'pa_memory':     ('plotPA_memory',   'rf_copilot.plots.pa_memory'),
-    'pa_memoryless': ('plotPA_memoryless', 'rf_copilot.plots.pa_memoryless'),
-    'pa_mp_k7':      ('plotPA_mp_K7',    'rf_copilot.plots.pa_mp_k7'),
-    'mpr_map':       ('figure_plot',     'rf_copilot.plots.mpr_map'),
+    'cp':            ('CP_ofdm_mainV6',  'CP_ofdm_mainV6'),
+    'dft':           ('DFT_ofdm_mainV2', 'DFT_ofdm_mainV2'),
+    'pa':            ('apply_pa_model',  'PAmodel.apply_pa_model'),
+    'pa_huawei':     ('plotPA_HUAWEI',   'plots.plotPA_HUAWEI'),
+    'pa_memory':     ('plotPA_memory',   'plots.plotPA_memory'),
+    'pa_memoryless': ('plotPA_memoryless', 'plots.plotPA_memoryless'),
+    'pa_mp_k7':      ('plotPA_mp_K7',    'plots.plotPA_mp_K7'),
+    'mpr_map':       ('figure_plot',     'plots.figure_plot'),
 }
 PA_TYPES = ('HZW_HB', 'MP1', 'MP', 'MEMORYLESS', 'MEMORY')
 

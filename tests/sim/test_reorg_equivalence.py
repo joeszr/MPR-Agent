@@ -25,5 +25,9 @@ def test_reorg_is_bit_identical():
     assert changed == [], f'以下结果与搬迁前不一致: {changed}'
 
 
-def test_no_python_files_at_repo_root():
-    assert sorted(p.name for p in REPO.glob('*.py')) == []
+def test_only_legacy_entry_modules_at_repo_root():
+    assert sorted(p.name for p in REPO.glob('*.py')) == [
+        'CP_ofdm_mainV6.py',
+        'DFT_ofdm_mainV2.py',
+        'matlab_builtins.py',
+    ]
