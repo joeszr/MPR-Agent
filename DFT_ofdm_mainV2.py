@@ -25,11 +25,12 @@
 from __future__ import annotations
 
 import time
+from types import SimpleNamespace
 
 import numpy as np
 
-from Checks.check_ACLR import check_ACLR
-from Checks.check_EVM_DFT import check_EVM_DFT
+from Checks.check_ACLR import check_ACLR, measure_ACLR
+from Checks.check_EVM_DFT import check_EVM_DFT, measure_EVM_DFT
 from Checks.check_IBE import check_IBE
 from Checks.check_SEM_FR1 import check_SEM_FR1
 from Checks.check_SEM_FR2 import check_SEM_FR2
@@ -99,6 +100,178 @@ def build_configs():
 
 
 # ====================== 单个配置的计算 ======================
+
+def _legacy_profile():
+    """Snapshot legacy globals for the compatibility entry only."""
+    return SimpleNamespace(NRB=NRB, CBW=CBW, Fs=Fs, ifft_length=ifft_length, REF_SCS=REF_SCS, scs=scs, ds=ds, FFT_factor=FFT_factor, bins_per_1MHz=bins_per_1MHz, scs_step=scs_step, symbol_count=symbol_count, CP_length=CP_length, SNR=SNR, freq_band=freq_band)
+
+def build_trial_signal(profile, rb_start, rb_count, mod_order, rng, max_resamples=None):
+    """Generate one legacy trial with explicit parameters and RNG."""
+    NRB = profile.NRB
+    CBW = profile.CBW
+    Fs = profile.Fs
+    ifft_length = profile.ifft_length
+    REF_SCS = profile.REF_SCS
+    scs = profile.scs
+    ds = profile.ds
+    FFT_factor = profile.FFT_factor
+    bins_per_1MHz = profile.bins_per_1MHz
+    scs_step = profile.scs_step
+    symbol_count = profile.symbol_count
+    CP_length = profile.CP_length
+    SNR = profile.SNR
+    freq_band = profile.freq_band
+    lcrb = rb_count
+    rbstart = rb_start
+    rbend = rb_start + rb_count - 1
+    bit_per_symbol = int(np.log2(mod_order))
+    carrier_count = 12 * lcrb          # 子载波数
+
+    # 载波位置计算
+    aa11 = ifft_length / 2 - (12 * NRB * scs_step) / 2 + 1 + 12 * rbstart * scs_step
+    cc11 = (ifft_length / 2 - (12 * NRB * scs_step) / 2 + 1
+            + 12 * rbend * scs_step + 12 * scs_step - 1)
+    aa11 = int(aa11)
+    cc11 = int(cc11)
+    carrier_position = np.arange(aa11, cc11 + 1)       # 1 基下标
+
+
+    Msc = carrier_count
+    # ---- 产生随机序列与 DFT 预编码 ----
+    data_check = True
+    attempts = 0
+    while data_check:
+        if max_resamples is not None and attempts >= max_resamples:
+            raise ValueError('resample_limit')
+        attempts += 1
+        bit_length = carrier_count * symbol_count * bit_per_symbol
+        bit_sequence = np.round(rng.random_sample(bit_length)).reshape(-1, 1)
+
+        # 子载波调制
+        bit_moded = qammod(bit_sequence, mod_order, input_type='bit')
+        bit_modedn = bit_moded
+
+        # DFT 预编码
+        total_symbols = bit_moded.size
+        if total_symbols % Msc != 0:
+            raise ValueError('Total modulated symbols not divisible by Msc '
+                             '(carrier_count).')
+
+        bit_moded_matrix = bit_moded.reshape(Msc, symbol_count, order='F')
+        bit_moded_dft = np.fft.fft(bit_moded_matrix, axis=0) / np.sqrt(Msc)
+
+        # 检查 DFT 后是否有零值（会导致除零错误）
+        data_check = bool(np.min(np.abs(bit_moded_dft)) == 0)
+
+    # 恢复为列向量
+    bit_moded = bit_moded_dft.reshape(-1, 1, order='F')
+
+    # ---- 串并转换与载波映射 ----
+    bit_moded1 = np.zeros((carrier_count, int(scs_step)), dtype=complex)
+    bit_moded1[:, 0:1] = bit_moded
+    bit_moded2 = bit_moded1.T
+    bit_moded2 = bit_moded2.reshape(carrier_count * int(scs_step), symbol_count,
+                                    order='F')
+
+    ifft_position = np.zeros((ifft_length, symbol_count), dtype=complex)
+    ifft_position[carrier_position - 1, :] = bit_moded2[:, 0:1]
+
+    # ---- IFFT 与添加 CP ----
+    ifft_position = ifftshift(ifft_position, 0)
+    signal_time = np.fft.ifft(ifft_position, n=ifft_length, axis=0)
+    signal_time_C = np.vstack([signal_time[ifft_length - CP_length:, :],
+                               signal_time])
+    signal_window = signal_time_C
+
+    # ---- 信号归一化 ----
+    signal_window = signal_window / np.max(np.abs(signal_window))
+
+
+    return SimpleNamespace(signal_window=signal_window, carrier_position=carrier_position,
+        bit_moded=bit_moded, bit_modedn=bit_modedn, aa11=aa11, cc11=cc11,
+        carrier_count=carrier_count, lcrb=lcrb, rbstart=rbstart, rbend=rbend, Msc=Msc)
+
+def evaluate_drive(signal, k_db, profile, thresholds, pa_model, *, detailed=False):
+    """Evaluate one drive; legacy short-circuit order is the default."""
+    NRB = profile.NRB
+    CBW = profile.CBW
+    Fs = profile.Fs
+    ifft_length = profile.ifft_length
+    REF_SCS = profile.REF_SCS
+    scs = profile.scs
+    ds = profile.ds
+    FFT_factor = profile.FFT_factor
+    bins_per_1MHz = profile.bins_per_1MHz
+    scs_step = profile.scs_step
+    symbol_count = profile.symbol_count
+    CP_length = profile.CP_length
+    SNR = profile.SNR
+    freq_band = profile.freq_band
+    signal_window = signal.signal_window
+    carrier_position = signal.carrier_position
+    bit_moded = signal.bit_moded
+    bit_modedn = signal.bit_modedn
+    aa11 = signal.aa11
+    cc11 = signal.cc11
+    carrier_count = signal.carrier_count
+    lcrb = signal.lcrb
+    rbstart = signal.rbstart
+    rbend = signal.rbend
+    Msc = signal.Msc
+    EVMLevel = thresholds.EVMLevel
+    ACLR_spec = thresholds.ACLR_spec
+    ACLRresult = SEMresult = IBEresult = EVMresult = 1
+    evm_value = aclr_values = None
+    # 应用 PA 模型
+    output = apply_pa_model(signal_window, k_db, pa_model)
+
+    # 计算 PSD
+    window3 = hann(ifft_length / ds)
+    noverlap = ifft_length - CP_length
+    psd1, _f = pwelch(output, window3, noverlap, ifft_length, Fs)
+    psd1 = fftshift(psd1, 0)
+
+    # 计算信道带宽内功率
+    CBW_start = int(np.floor(psd1.size / 2 - (CBW / 2 * bins_per_1MHz))) + 1
+    CBW_end = int(np.floor(psd1.size / 2 + (CBW / 2 * bins_per_1MHz)))
+    outputpower = np.sum(psd1[CBW_start - 1:CBW_end]) * FFT_factor
+
+    # SEM 检测
+    if str(freq_band).lower() == 'fr1':
+        SEMresult = check_SEM_FR1(psd1, CBW, FFT_factor, bins_per_1MHz)
+        if SEMresult != 1 and not detailed:
+            return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+    elif str(freq_band).lower() == 'fr2':
+        SEMresult = check_SEM_FR2(psd1, CBW, FFT_factor, bins_per_1MHz)
+        if SEMresult != 1 and not detailed:
+            return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+
+    # ACLR 检测
+    aclr_values = measure_ACLR(psd1, CBW, REF_SCS, NRB, ACLR_spec,
+                            FFT_factor, bins_per_1MHz)
+    ACLRresult = int(aclr_values['aclr_left'] >= ACLR_spec and aclr_values['aclr_right'] >= ACLR_spec)
+    if ACLRresult != 1 and not detailed:
+        return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+
+    # EVM 检测（DFT 专用）
+    evm_value = measure_EVM_DFT(output, CP_length, ifft_length,
+                              carrier_position, scs, scs_step,
+                              carrier_count, lcrb, bit_moded, bit_modedn,
+                              SNR, EVMLevel, Msc)
+    EVMresult = int(evm_value < EVMLevel)
+    if EVMresult != 1 and not detailed:
+        return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+
+    # IBE 检测
+    IBEresult = check_IBE(rbstart, rbend, NRB, lcrb, scs, scs_step,
+                          EVMLevel, outputpower, carrier_position,
+                          aa11, cc11, psd1)
+    if IBEresult != 1 and not detailed:
+        return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+
+    return SimpleNamespace(power=outputpower, evm=evm_value, aclr=aclr_values, flags=(ACLRresult, SEMresult, IBEresult, EVMresult))
+
+
 def simulate_config(lcrb, rbstart, rbend, rng):
     """返回 ``(outputpowerfinal6, sum(ACLR), sum(SEM), sum(IBE), sum(EVM))``。
 
@@ -130,50 +303,7 @@ def simulate_config(lcrb, rbstart, rbend, rng):
     Msc = carrier_count
 
     for j in range(MONTE_CARLO):
-        # ---- 产生随机序列与 DFT 预编码 ----
-        data_check = True
-        while data_check:
-            bit_length = carrier_count * symbol_count * bit_per_symbol
-            bit_sequence = np.round(rng.random_sample(bit_length)).reshape(-1, 1)
-
-            # 子载波调制
-            bit_moded = qammod(bit_sequence, mod_order, input_type='bit')
-            bit_modedn = bit_moded
-
-            # DFT 预编码
-            total_symbols = bit_moded.size
-            if total_symbols % Msc != 0:
-                raise ValueError('Total modulated symbols not divisible by Msc '
-                                 '(carrier_count).')
-
-            bit_moded_matrix = bit_moded.reshape(Msc, symbol_count, order='F')
-            bit_moded_dft = np.fft.fft(bit_moded_matrix, axis=0) / np.sqrt(Msc)
-
-            # 检查 DFT 后是否有零值（会导致除零错误）
-            data_check = bool(np.min(np.abs(bit_moded_dft)) == 0)
-
-        # 恢复为列向量
-        bit_moded = bit_moded_dft.reshape(-1, 1, order='F')
-
-        # ---- 串并转换与载波映射 ----
-        bit_moded1 = np.zeros((carrier_count, int(scs_step)), dtype=complex)
-        bit_moded1[:, 0:1] = bit_moded
-        bit_moded2 = bit_moded1.T
-        bit_moded2 = bit_moded2.reshape(carrier_count * int(scs_step), symbol_count,
-                                        order='F')
-
-        ifft_position = np.zeros((ifft_length, symbol_count), dtype=complex)
-        ifft_position[carrier_position - 1, :] = bit_moded2[:, 0:1]
-
-        # ---- IFFT 与添加 CP ----
-        ifft_position = ifftshift(ifft_position, 0)
-        signal_time = np.fft.ifft(ifft_position, n=ifft_length, axis=0)
-        signal_time_C = np.vstack([signal_time[ifft_length - CP_length:, :],
-                                   signal_time])
-        signal_window = signal_time_C
-
-        # ---- 信号归一化 ----
-        signal_window = signal_window / np.max(np.abs(signal_window))
+        signal = build_trial_signal(_legacy_profile(), rbstart, lcrb, mod_order, rng)
 
         # ---- 多粒度功率回退搜索 ----
         k = -25                        # 初始回退值，MP1=-25, HZW=-15
@@ -189,49 +319,11 @@ def simulate_config(lcrb, rbstart, rbend, rng):
             while SEMresult == 1 and ACLRresult == 1 and EVMresult == 1 and IBEresult == 1:
                 k = k + step
 
-                # 应用 PA 模型
-                output = apply_pa_model(signal_window, k, PA_MODEL_TYPE)
-
-                # 计算 PSD
-                window3 = hann(ifft_length / ds)
-                noverlap = ifft_length - CP_length
-                psd1, _f = pwelch(output, window3, noverlap, ifft_length, Fs)
-                psd1 = fftshift(psd1, 0)
-
-                # 计算信道带宽内功率
-                CBW_start = int(np.floor(psd1.size / 2 - (CBW / 2 * bins_per_1MHz))) + 1
-                CBW_end = int(np.floor(psd1.size / 2 + (CBW / 2 * bins_per_1MHz)))
-                outputpower = np.sum(psd1[CBW_start - 1:CBW_end]) * FFT_factor
-
-                # SEM 检测
-                if str(freq_band).lower() == 'fr1':
-                    SEMresult = check_SEM_FR1(psd1, CBW, FFT_factor, bins_per_1MHz)
-                    if SEMresult != 1:
-                        break
-                elif str(freq_band).lower() == 'fr2':
-                    SEMresult = check_SEM_FR2(psd1, CBW, FFT_factor, bins_per_1MHz)
-                    if SEMresult != 1:
-                        break
-
-                # ACLR 检测
-                ACLRresult = check_ACLR(psd1, CBW, REF_SCS, NRB, ACLR_spec,
-                                        FFT_factor, bins_per_1MHz)
-                if ACLRresult != 1:
-                    break
-
-                # EVM 检测（DFT 专用）
-                EVMresult = check_EVM_DFT(output, CP_length, ifft_length,
-                                          carrier_position, scs, scs_step,
-                                          carrier_count, lcrb, bit_moded, bit_modedn,
-                                          SNR, EVMLevel, Msc)
-                if EVMresult != 1:
-                    break
-
-                # IBE 检测
-                IBEresult = check_IBE(rbstart, rbend, NRB, lcrb, scs, scs_step,
-                                      EVMLevel, outputpower, carrier_position,
-                                      aa11, cc11, psd1)
-                if IBEresult != 1:
+                evaluation = evaluate_drive(signal, k, _legacy_profile(),
+                                            SimpleNamespace(EVMLevel=EVMLevel, ACLR_spec=ACLR_spec), PA_MODEL_TYPE)
+                outputpower = evaluation.power
+                ACLRresult, SEMresult, IBEresult, EVMresult = evaluation.flags
+                if not all(evaluation.flags):
                     break
                 outputpower_last = outputpower
 
@@ -255,7 +347,16 @@ def simulate_config(lcrb, rbstart, rbend, rng):
 
 
 # ====================== 主程序 ======================
-def main():
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--seed', type=int)
+    args = parser.parse_args(argv)
+    if args.smoke:
+        from rf_copilot.sim.engine import smoke
+        return smoke('dft', args.seed if args.seed is not None else 42)
+    print('注意：即将运行旧版全量扫描，可能耗时数小时。')
     configs = build_configs()
     num_configs = configs.shape[0]
     if not (1 <= CONFIG_START <= CONFIG_STOP <= num_configs):
@@ -267,7 +368,7 @@ def main():
     IBE_results = np.zeros(num_configs)
     EVM_results = np.zeros(num_configs)
 
-    rng = np.random.RandomState(RANDOM_SEED)
+    rng = np.random.RandomState(args.seed if args.seed is not None else RANDOM_SEED)
     if RANDOM_SEED is not None:
         print(f'random seed = {RANDOM_SEED}')
 

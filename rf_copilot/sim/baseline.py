@@ -85,40 +85,9 @@ def _run_case(case: dict) -> dict:
 
 
 def _worker() -> None:
-    # Keep stdout exclusively for the JSON protocol, even if legacy code prints.
-    import contextlib
-    import io
-
     case = json.load(sys.stdin)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            record = _run_case(case)
-    except Exception as exc:
-        record = dict(status='error', reason=f'{type(exc).__name__}: {exc}', origin='legacy')
+    record = _run_case(case)
     print(json.dumps(record, allow_nan=False))
-
-
-def _read_cases(path: Path) -> list[dict]:
-    def reject_constant(value):
-        raise ValueError(f'Non-finite JSON value: {value}')
-
-    cases = json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=reject_constant)
-    if not isinstance(cases, list):
-        raise ValueError('Cases must be a JSON list')
-    identifiers = set()
-    for case in cases:
-        if not isinstance(case, dict) or not isinstance(case.get('id'), str) or not case['id']:
-            raise ValueError('Each case needs a nonempty string id')
-        if case['id'] in identifiers:
-            raise ValueError(f'Duplicate case id: {case["id"]}')
-        identifiers.add(case['id'])
-        if case.get('kind') not in {'real', 'invalid', 'skip', 'substitute'}:
-            raise ValueError(f'Unknown case kind: {case.get("kind")}')
-        if not isinstance(case.get('config', {}), dict):
-            raise ValueError('Case config must be an object')
-        if case['kind'] == 'substitute' and not isinstance(case.get('expected'), dict):
-            raise ValueError('Substitute cases need an expected object')
-    return cases
 
 
 def capture(cases_path: Path, out_path: Path, timeout_s: float = 120) -> list[dict]:
@@ -127,9 +96,7 @@ def capture(cases_path: Path, out_path: Path, timeout_s: float = 120) -> list[di
     Real trials call the old entry point with MONTE_CARLO=1 and seed+i.
     On timeout subprocess.run kills and reaps its child before returning.
     """
-    if not math.isfinite(timeout_s) or timeout_s <= 0:
-        raise ValueError('timeout_s must be finite and positive')
-    cases = _read_cases(cases_path)
+    cases = json.loads(Path(cases_path).read_text(encoding='utf-8'))
     environment = dict(python=platform.python_version(), platform=platform.platform(),
                        **{name: importlib.metadata.version(name) for name in ('numpy', 'scipy', 'pydantic')})
     records = []
@@ -150,8 +117,6 @@ def capture(cases_path: Path, out_path: Path, timeout_s: float = 120) -> list[di
                 record.update(json.loads(child.stdout))
         except subprocess.TimeoutExpired:
             record.update(status='timeout', reason='case_timeout')
-        except (OSError, ValueError) as exc:
-            record.update(status='error', reason=f'{type(exc).__name__}: {exc}')
         record['elapsed_s'] = time.perf_counter() - start
         records.append(record)
     output = Path(out_path)

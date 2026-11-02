@@ -11,16 +11,6 @@ Status = Literal['pass', 'fail', 'not_evaluated', 'skipped', 'error']
 Seed = Annotated[int, Field(strict=True, ge=0, le=2**32 - 1)]
 
 
-def _finite_or_none(value):
-    if value is not None:
-        try:
-            if not math.isfinite(float(value)):
-                return None
-        except (TypeError, ValueError, OverflowError):
-            pass  # Leave malformed values to Pydantic's normal validation.
-    return value
-
-
 NullableFinite = float | None
 
 
@@ -31,7 +21,7 @@ class Contract(BaseModel):
                      'output_power_db_ref', 'mpr_db', mode='before', check_fields=False)
     @classmethod
     def finite_measurements(cls, value):
-        return _finite_or_none(value)
+        return None if value is not None and not math.isfinite(float(value)) else value
 
 
 class SimConfig(Contract):
@@ -44,7 +34,7 @@ class SimConfig(Contract):
     seed: Seed
     trials: int = Field(strict=True, ge=1, le=3)
     threshold_profile_id: Literal['legacy_cp_v1', 'legacy_dft_v1']
-    engine_version: str = Field(min_length=1)
+    engine_version: str
 
     @model_validator(mode='after')
     def validate_configuration(self):

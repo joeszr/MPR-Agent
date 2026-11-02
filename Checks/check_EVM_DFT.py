@@ -19,9 +19,9 @@ def _col(x):
     return a.reshape(-1, 1) if a.ndim == 1 else a
 
 
-def check_EVM_DFT(output, CP_length, ifft_length, carrier_position, scs, scs_step,
+def measure_EVM_DFT(output, CP_length, ifft_length, carrier_position, scs, scs_step,
                   carrier_count, lcrb, bit_moded, bit_modedn, SNR, EVMLevel, Msc):
-    """``check_EVM_DFT.m`` – DFT-s-OFDM RMS EVM check (adds the IDFT step).
+    """Return DFT-s-OFDM RMS EVM in percent (adds the IDFT step).
 
     ``bit_moded`` is the post-DFT reference used for the LS estimate, while the
     EVM itself is measured against the original QAM symbols, as 3GPP requires.
@@ -82,4 +82,9 @@ def check_EVM_DFT(output, CP_length, ifft_length, carrier_position, scs, scs_ste
     sigout10_idft = np.fft.ifft(sigout10_matrix, axis=0) * np.sqrt(Msc)
 
     rmsEVM = comm_evm(bit_modedn, sigout10_idft)
-    return 1 if rmsEVM < EVMLevel else 0
+    return float(rmsEVM)
+
+
+def check_EVM_DFT(output, CP_length, ifft_length, carrier_position, scs, scs_step, carrier_count, lcrb, bit_moded, bit_modedn, SNR, EVMLevel, Msc):
+    """Legacy 0/1 wrapper; equality fails."""
+    return 1 if measure_EVM_DFT(output, CP_length, ifft_length, carrier_position, scs, scs_step, carrier_count, lcrb, bit_moded, bit_modedn, SNR, EVMLevel, Msc) < EVMLevel else 0

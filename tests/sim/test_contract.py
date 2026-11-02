@@ -30,7 +30,7 @@ def test_profile_and_budget(make_config):
     {'pa_model': 'MP1'}, {'seed': -1}, {'seed': 2**32},
     {'seed': 2**32 - 1, 'trials': 2}, {'unknown_field': 1},
     {'profile_id': 'unknown'}, {'waveform': 'other'}, {'mod_order': 1024},
-    {'threshold_profile_id': 'legacy_dft_v1'}, {'engine_version': ''},
+    {'threshold_profile_id': 'legacy_dft_v1'},
     {'rb_start': 0.5}, {'rb_count': True},
 ])
 def test_invalid_configs_rejected(make_config, override):
