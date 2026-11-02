@@ -15,6 +15,8 @@ __pycache__/
 outputs/
 *.npz
 *.mat
+models/
+data/raw/
 
 # 只留在本地、不上传 GitHub 的文档（计划、设计、简历等）
 docs/

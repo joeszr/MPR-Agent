@@ -1,0 +1,14 @@
+[
+  {"id": "cp_left_1", "kind": "real", "config": {"waveform": "cp", "rb_start": 0, "rb_count": 1}},
+  {"id": "cp_right_1", "kind": "real", "config": {"waveform": "cp", "rb_start": 272, "rb_count": 1}},
+  {"id": "cp_middle_12", "kind": "real", "config": {"waveform": "cp", "rb_start": 120, "rb_count": 12}},
+  {"id": "cp_left_24", "kind": "real", "config": {"waveform": "cp", "rb_start": 0, "rb_count": 24}},
+  {"id": "cp_right_24", "kind": "real", "config": {"waveform": "cp", "rb_start": 249, "rb_count": 24}},
+  {"id": "cp_middle_50", "kind": "real", "config": {"waveform": "cp", "rb_start": 100, "rb_count": 50}},
+  {"id": "invalid_rb", "kind": "invalid", "config": {"waveform": "cp", "rb_start": 273, "rb_count": 1}},
+  {"id": "dft_non_smooth", "kind": "skip", "config": {"waveform": "dft", "rb_start": 0, "rb_count": 7}},
+  {"id": "partial_trials_fail_whole", "kind": "substitute", "expected": {"status": "error", "reason": "no_valid_point", "output_power_db_ref": null}},
+  {"id": "all_checks_pass", "kind": "substitute", "expected": {"status": "error", "reason": "search_limit", "output_power_db_ref": null}},
+  {"id": "evm_equal_limit", "kind": "substitute", "expected": {"status": "fail", "value": 3.5, "limit": 3.5, "margin": 0.0}},
+  {"id": "cp_ibe_not_evaluated", "kind": "substitute", "expected": {"status": "not_evaluated", "metric": "ibe", "value": null}}
+]

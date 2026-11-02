@@ -6,8 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "rf-copilot"
 version = "0.1.0"
 description = "RF Copilot：基于 RAG 与工具调用的无线射频仿真诊断平台"
-requires-python = ">=3.11"
-dependencies = ["numpy", "scipy"]
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "pydantic>=2,<3"]
 
 [project.optional-dependencies]
 plots = ["matplotlib"]
@@ -25,3 +25,9 @@ include = ["PAmodel*", "Checks*", "plots*", "rf_copilot*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "unit: isolated contract and numerical rule tests",
+    "integration: tests spanning modules or child processes",
+    "live: tests requiring external services",
+    "slow: long-running numerical tests",
+]
