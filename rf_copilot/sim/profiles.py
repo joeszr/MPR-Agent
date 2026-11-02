@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RadioProfile(BaseModel):
@@ -15,7 +15,7 @@ class RadioProfile(BaseModel):
     fs_khz: Literal[614400] = 614400
     ifft: Literal[20480] = 20480
     cp_len: Literal[15360] = 15360
-    reference_power_db_ref: None = None
+    reference_power_db_ref: float | None = Field(default=None, allow_inf_nan=False)
 
 
 _LEGACY = RadioProfile(profile_id='fr1_100m_30k_legacy_v1')

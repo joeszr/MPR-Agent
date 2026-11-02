@@ -5,7 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from rf_copilot.sim.profiles import get_profile
+from rf_copilot.sim.profiles import RadioProfile, get_profile
 from rf_copilot.sim.schemas import ExperimentRequest, Metric, SimResult, TrialResult
 
 pytestmark = pytest.mark.unit
@@ -82,3 +82,12 @@ def test_unknown_profile_and_non_finite_elapsed_rejected(make_config):
     with pytest.raises(ValidationError):
         SimResult(config=make_config(), status='error', trials=[],
                   output_power_db_ref=None, mpr_db=None, reason='x', elapsed_s=float('nan'))
+
+
+def test_profile_accepts_optional_finite_reference_without_calibrating_registry():
+    profile = RadioProfile(profile_id='fr1_100m_30k_legacy_v1', reference_power_db_ref=-5.0)
+    assert profile.reference_power_db_ref == -5.0
+    assert get_profile(profile.profile_id).reference_power_db_ref is None
+    for bad in (float('nan'), float('inf'), -float('inf')):
+        with pytest.raises(ValidationError):
+            RadioProfile(profile_id=profile.profile_id, reference_power_db_ref=bad)
