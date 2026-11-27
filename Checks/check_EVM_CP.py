@@ -20,9 +20,9 @@ def _col(x):
     return a.reshape(-1, 1) if a.ndim == 1 else a
 
 
-def check_EVM_CP(output, CP_length, ifft_length, carrier_position, scs, scs_step,
+def measure_EVM_CP(output, CP_length, ifft_length, carrier_position, scs, scs_step,
                  carrier_count, lcrb, bit_modedn, SNR, EVMLevel):
-    """``check_EVM_CP.m`` – CP-OFDM RMS EVM check, returns 1 (pass) / 0 (fail).
+    """Return CP-OFDM RMS EVM in percent, retaining the legacy estimator.
 
     Notes carried over from the original on purpose:
 
@@ -85,4 +85,9 @@ def check_EVM_CP(output, CP_length, ifft_length, carrier_position, scs, scs_step
     sigout10 = H_LSnn * sigout8                              # equalisation
 
     rmsEVM = comm_evm(bit_modedn, sigout10)
-    return 1 if rmsEVM < EVMLevel else 0
+    return float(rmsEVM)
+
+
+def check_EVM_CP(output, CP_length, ifft_length, carrier_position, scs, scs_step, carrier_count, lcrb, bit_modedn, SNR, EVMLevel):
+    """Legacy 0/1 wrapper; equality fails."""
+    return 1 if measure_EVM_CP(output, CP_length, ifft_length, carrier_position, scs, scs_step, carrier_count, lcrb, bit_modedn, SNR, EVMLevel) < EVMLevel else 0

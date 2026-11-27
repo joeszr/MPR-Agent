@@ -1,0 +1,15 @@
+{
+  "note": "固定 revision 后 download 才会执行。revision 必须是 40 位 commit sha；空字符串或分支名会被拒绝。哈希不写死在这里：download 从 registry 读取该 commit 每个文件的 sha256，再与落盘内容比对。",
+  "models": [
+    {
+      "repo": "BAAI/bge-m3",
+      "revision": "",
+      "files": ["config.json", "tokenizer.json", "sentencepiece.bpe.model", "pytorch_model.bin"]
+    },
+    {
+      "repo": "BAAI/bge-reranker-v2-m3",
+      "revision": "",
+      "files": ["config.json", "tokenizer.json", "sentencepiece.bpe.model", "pytorch_model.bin"]
+    }
+  ]
+}

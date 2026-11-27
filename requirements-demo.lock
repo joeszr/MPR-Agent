@@ -1,0 +1,3 @@
+# Streamlit runtime for the demo image only. The backend lock stays untouched so the
+# api/worker/scheduler images do not ship a UI stack they never import.
+streamlit==1.67.0

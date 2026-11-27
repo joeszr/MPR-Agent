@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+.local
+.superpowers
+.pytest_cache
+__pycache__
+**/__pycache__
+*.pyc
+outputs
+docs
+tests
+pytest-of-hp

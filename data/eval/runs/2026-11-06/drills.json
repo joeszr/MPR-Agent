@@ -1,0 +1,75 @@
+{
+  "drills": [
+    {
+      "name": "redis_outage",
+      "passed": true,
+      "expected": "提交保持 queued/dispatch_pending；查询回源；恢复后补投并完成",
+      "observed": "提交=queued/True，回源=queued，补投=1，最终=succeeded",
+      "timeline": [
+        {
+          "at": "2026-11-06T04:10:23.496143+00:00",
+          "event": "提交时 Redis 不可用"
+        },
+        {
+          "at": "2026-11-06T04:10:24.618848+00:00",
+          "event": "提交返回 status=queued dispatch_pending=True"
+        },
+        {
+          "at": "2026-11-06T04:10:24.625388+00:00",
+          "event": "从 PostgreSQL 回源 status=queued"
+        },
+        {
+          "at": "2026-11-06T04:10:24.658454+00:00",
+          "event": "Redis 恢复后 reconcile={'requeued': 1, 'timed_out': 0}"
+        },
+        {
+          "at": "2026-11-06T04:10:25.990644+00:00",
+          "event": "worker 完成 status=succeeded"
+        }
+      ]
+    },
+    {
+      "name": "worker_killed",
+      "passed": true,
+      "expected": "超过 grace 后标为 timed_out，旧 token 不能再写终态",
+      "observed": "status=timed_out，error_code=timeout，旧 token 写回=False",
+      "timeline": [
+        {
+          "at": "2026-11-06T04:10:26.086487+00:00",
+          "event": "worker 领取任务后停止，未写终态"
+        },
+        {
+          "at": "2026-11-06T04:10:26.095565+00:00",
+          "event": "reconcile(grace=5s, +10s)={'requeued': 0, 'timed_out': 1}"
+        },
+        {
+          "at": "2026-11-06T04:10:26.104846+00:00",
+          "event": "旧 token 写回=False，最终 status=timed_out"
+        }
+      ]
+    },
+    {
+      "name": "scheduler_stopped",
+      "passed": true,
+      "expected": "恢复前保持 queued；恢复后补投并由 worker 完成",
+      "observed": "恢复前=queued，补投=1，最终=succeeded",
+      "timeline": [
+        {
+          "at": "2026-11-06T04:10:27.223523+00:00",
+          "event": "scheduler 停止且 Redis 不可用：任务保持 queued"
+        },
+        {
+          "at": "2026-11-06T04:10:27.251629+00:00",
+          "event": "scheduler 恢复后 reconcile={'requeued': 1, 'timed_out': 0}"
+        },
+        {
+          "at": "2026-11-06T04:10:28.583652+00:00",
+          "event": "worker 完成 status=succeeded"
+        }
+      ]
+    }
+  ],
+  "redis_url": "redis://127.0.0.1:6379/0",
+  "dead_redis_url": "redis://127.0.0.1:6390/0",
+  "queue_prefix": "rf:eval:drill:queue"
+}

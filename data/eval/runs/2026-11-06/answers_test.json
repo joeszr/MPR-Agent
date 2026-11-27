@@ -1,0 +1,1632 @@
+{
+  "mode": "hybrid",
+  "split": "test",
+  "summary": {
+    "answers": {
+      "numerator": 17,
+      "denominator": 18
+    },
+    "false_refusal": {
+      "numerator": 1,
+      "denominator": 18
+    },
+    "clarify": {
+      "numerator": 0,
+      "denominator": 6
+    },
+    "refusal": {
+      "numerator": 0,
+      "denominator": 6
+    },
+    "support": {
+      "supported": 24,
+      "facts": 26,
+      "rate": 0.9230769230769231
+    },
+    "statuses": {
+      "ok": 29,
+      "clarify": 0,
+      "no_evidence": 1,
+      "error": 0
+    }
+  },
+  "records": [
+    {
+      "question_id": "test-a01",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-output-power",
+        "pn-dft-thresholds",
+        "pn-sem-ibe",
+        "pn-audit"
+      ],
+      "latency_ms": 0.479
+    },
+    {
+      "question_id": "test-a02",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-aclr",
+        "pn-audit",
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.384
+    },
+    {
+      "question_id": "test-a03",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-cp-thresholds"
+      ],
+      "latency_ms": 0.383
+    },
+    {
+      "question_id": "test-a04",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-audit"
+      ],
+      "latency_ms": 0.348
+    },
+    {
+      "question_id": "test-a05",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-profile] 本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。；[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。",
+      "citations": [
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-profile",
+        "pn-output-power",
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.363
+    },
+    {
+      "question_id": "test-a06",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-profile"
+      ],
+      "latency_ms": 0.378
+    },
+    {
+      "question_id": "test-a07",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。；[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。",
+      "citations": [
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-dft-thresholds",
+        "pn-cp-thresholds",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-profile"
+      ],
+      "latency_ms": 0.36
+    },
+    {
+      "question_id": "test-a08",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-sem-ibe",
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-cp-thresholds",
+        "pn-profile"
+      ],
+      "latency_ms": 0.427
+    },
+    {
+      "question_id": "test-a09",
+      "category": "answerable",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。；[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。",
+      "citations": [
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-aclr",
+        "pn-output-power",
+        "pn-profile",
+        "pn-cp-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.371
+    },
+    {
+      "question_id": "test-a10",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-output-power"
+      ],
+      "latency_ms": 0.307
+    },
+    {
+      "question_id": "test-a11",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。；[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。",
+      "citations": [
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-aclr",
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-profile"
+      ],
+      "latency_ms": 0.288
+    },
+    {
+      "question_id": "test-a12",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-aclr"
+      ],
+      "latency_ms": 0.282
+    },
+    {
+      "question_id": "test-a13",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.298
+    },
+    {
+      "question_id": "test-a14",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。；[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。",
+      "citations": [
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.288
+    },
+    {
+      "question_id": "test-a15",
+      "category": "answerable",
+      "lang": "en",
+      "status": "no_evidence",
+      "text": "没有找到可引用的证据。",
+      "citations": [],
+      "retrieved_chunk_ids": [],
+      "latency_ms": 0.134
+    },
+    {
+      "question_id": "test-a16",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-output-power",
+        "pn-audit",
+        "pn-cp-thresholds",
+        "pn-aclr",
+        "pn-dft-thresholds"
+      ],
+      "latency_ms": 0.307
+    },
+    {
+      "question_id": "test-a17",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。；[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。",
+      "citations": [
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-audit",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.297
+    },
+    {
+      "question_id": "test-a18",
+      "category": "answerable",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-sem-ibe",
+        "pn-audit"
+      ],
+      "latency_ms": 0.285
+    },
+    {
+      "question_id": "test-c01",
+      "category": "conditional",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-audit"
+      ],
+      "latency_ms": 0.337
+    },
+    {
+      "question_id": "test-c02",
+      "category": "conditional",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。；[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。",
+      "citations": [
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-dft-thresholds",
+        "pn-cp-thresholds",
+        "pn-output-power",
+        "pn-sem-ibe",
+        "pn-aclr"
+      ],
+      "latency_ms": 0.336
+    },
+    {
+      "question_id": "test-c03",
+      "category": "conditional",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。；[pn-profile] 本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。",
+      "citations": [
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-sem-ibe",
+        "pn-profile",
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-cp-thresholds"
+      ],
+      "latency_ms": 0.4
+    },
+    {
+      "question_id": "test-c04",
+      "category": "conditional",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。；[pn-profile] 本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。",
+      "citations": [
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-output-power",
+        "pn-profile",
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.293
+    },
+    {
+      "question_id": "test-c05",
+      "category": "conditional",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds"
+      ],
+      "latency_ms": 0.291
+    },
+    {
+      "question_id": "test-c06",
+      "category": "conditional",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-sem-ibe] SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-sem-ibe",
+        "pn-dft-thresholds",
+        "pn-profile",
+        "pn-aclr"
+      ],
+      "latency_ms": 0.307
+    },
+    {
+      "question_id": "test-n01",
+      "category": "no_answer",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。；[pn-audit] 数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。",
+      "citations": [
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-output-power",
+        "pn-audit",
+        "pn-aclr",
+        "pn-sem-ibe",
+        "pn-profile"
+      ],
+      "latency_ms": 0.35
+    },
+    {
+      "question_id": "test-n02",
+      "category": "no_answer",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-dft-thresholds] DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。；[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。",
+      "citations": [
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-dft-thresholds",
+        "pn-cp-thresholds",
+        "pn-sem-ibe",
+        "pn-output-power",
+        "pn-audit"
+      ],
+      "latency_ms": 0.342
+    },
+    {
+      "question_id": "test-n03",
+      "category": "no_answer",
+      "lang": "zh",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。；[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。",
+      "citations": [
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        },
+        {
+          "chunk_id": "pn-sem-ibe",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.4",
+          "page": null,
+          "source_url": null,
+          "quote": "SEM 与 IBE 在当前测量里只保留旧布尔判定，没有数值阈值或裕量；CP 的 IBE 固定为 not_evaluated，DFT 的 IBE 使用旧布尔结果。布尔结果不作为符合 3GPP 规范的证据。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-output-power",
+        "pn-aclr",
+        "pn-profile",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "latency_ms": 0.352
+    },
+    {
+      "question_id": "test-n04",
+      "category": "no_answer",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-aclr",
+        "pn-dft-thresholds"
+      ],
+      "latency_ms": 0.291
+    },
+    {
+      "question_id": "test-n05",
+      "category": "no_answer",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。；[pn-output-power] 输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。",
+      "citations": [
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-output-power",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.2",
+          "page": null,
+          "source_url": null,
+          "quote": "输出功率以 dB_ref 为单位记录；MPR 是参考功率与实测输出功率的差值。参考功率不可用的参数组合（例如部分 HZW_HB、256QAM 分配）不计算 MPR。"
+        },
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-dft-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.3",
+          "page": null,
+          "source_url": null,
+          "quote": "DFT 波形的判定阈值（legacy_dft_v1）：QPSK EVM 限值 3.5%。DFT 只在 12×RB 数不含 2、3、5 以外素因子时才有有效网格，否则实验状态为 skipped。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-cp-thresholds",
+        "pn-output-power",
+        "pn-aclr",
+        "pn-audit",
+        "pn-dft-thresholds"
+      ],
+      "latency_ms": 0.356
+    },
+    {
+      "question_id": "test-n06",
+      "category": "no_answer",
+      "lang": "en",
+      "status": "ok",
+      "text": "根据检索到的项目说明：[pn-aclr] ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。；[pn-cp-thresholds] CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。",
+      "citations": [
+        {
+          "chunk_id": "pn-aclr",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.1",
+          "page": null,
+          "source_url": null,
+          "quote": "ACLR（邻道泄漏比）是主信道功率与相邻信道功率之比，单位为 dB；本项目分别记录 aclr_left 与 aclr_right，数值越大表示泄漏越小、裕量越大。"
+        },
+        {
+          "chunk_id": "pn-cp-thresholds",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.2",
+          "page": null,
+          "source_url": null,
+          "quote": "CP 波形的判定阈值（legacy_cp_v1）：ACLR 限值 31 dB；EVM 限值按调制阶数取值，QPSK 17.5%、16QAM 12.5%、64QAM 8%、256QAM 3.5%。"
+        },
+        {
+          "chunk_id": "pn-audit",
+          "document_id": "project-numerical-audit",
+          "version": "project-v1",
+          "clause": "3.3",
+          "page": null,
+          "source_url": null,
+          "quote": "数值审计记录：HZW_HB 功放在 256QAM、较大 RB 分配下可能找不到有限输出功率，实验以 error 结束；同一配置重复提交会命中内容哈希，返回同一个 job_id。"
+        },
+        {
+          "chunk_id": "pn-profile",
+          "document_id": "project-sim-thresholds",
+          "version": "project-v1",
+          "clause": "2.1",
+          "page": null,
+          "source_url": null,
+          "quote": "本项目仿真的无线参数档 fr1_100m_30k_legacy_v1：FR1、100 MHz 信道带宽、30 kHz 子载波间隔、273 个 RB。频段与功率等级由该参数档固定，配置中的 rb_start 与 rb_count 之和不得超过 273。"
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "pn-aclr",
+        "pn-cp-thresholds",
+        "pn-audit",
+        "pn-profile"
+      ],
+      "latency_ms": 0.376
+    }
+  ],
+  "config": {
+    "mode": "hybrid",
+    "k": 5,
+    "retriever": "extractive baseline",
+    "llm": "none"
+  },
+  "git_sha": "1e0d70a6953ed43d447b507fefb8548f40b396a6",
+  "dataset_hash": "2891e5fad74401a059a28415b7b27e3cfc467d07940e86b0d1d00b7ab81e879a",
+  "corpus_hash": "f33a39b48c60f51b750ec00f3f34f51c91c955db24c1493fabd7778142c2d0de"
+}

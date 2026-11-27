@@ -16,5 +16,17 @@ outputs/
 *.npz
 *.mat
 
-# 只留在本地、不上传 GitHub 的文档（计划、设计、简历等）
-docs/
+# 本机后端依赖与数据（便携版 PostgreSQL／Redis）
+.local/
+
+# 只留在本地、不上传 GitHub 的文档（计划、设计、简历等）。
+# 公开白名单只有 docs/project/；新增公开文档必须确认它落在这个目录里。
+docs/*
+!docs/project/
+
+# 模型权重与演示素材
+/models/
+
+
+# pytest basetemp left in the repo root
+pytest-of-*/

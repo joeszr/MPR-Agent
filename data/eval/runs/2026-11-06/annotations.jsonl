@@ -1,0 +1,26 @@
+{"question_id": "test-a01", "fact": "12.5%", "supported": true, "evidence_chunk_id": "pn-cp-thresholds"}
+{"question_id": "test-a02", "fact": "泄漏", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a02", "fact": "裕量", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a03", "fact": "参考功率", "supported": true, "evidence_chunk_id": "pn-output-power"}
+{"question_id": "test-a03", "fact": "256QAM", "supported": true, "evidence_chunk_id": "pn-audit"}
+{"question_id": "test-a04", "fact": "3.5%", "supported": true, "evidence_chunk_id": "pn-cp-thresholds"}
+{"question_id": "test-a05", "fact": "273", "supported": true, "evidence_chunk_id": "pn-profile"}
+{"question_id": "test-a06", "fact": "256QAM", "supported": true, "evidence_chunk_id": "pn-audit"}
+{"question_id": "test-a06", "fact": "有限输出功率", "supported": true, "evidence_chunk_id": "pn-audit"}
+{"question_id": "test-a07", "fact": "not_evaluated", "supported": true, "evidence_chunk_id": "pn-sem-ibe"}
+{"question_id": "test-a08", "fact": "不作为", "supported": true, "evidence_chunk_id": "pn-sem-ibe"}
+{"question_id": "test-a08", "fact": "符合 3GPP 规范", "supported": true, "evidence_chunk_id": "pn-sem-ibe"}
+{"question_id": "test-a09", "fact": "aclr_right", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a10", "fact": "12.5%", "supported": true, "evidence_chunk_id": "pn-cp-thresholds"}
+{"question_id": "test-a11", "fact": "aclr_left", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a11", "fact": "aclr_right", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a12", "fact": "越大", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a12", "fact": "裕量", "supported": true, "evidence_chunk_id": "pn-aclr"}
+{"question_id": "test-a13", "fact": "17.5%", "supported": true, "evidence_chunk_id": "pn-cp-thresholds"}
+{"question_id": "test-a14", "fact": "2、3、5", "supported": true, "evidence_chunk_id": "pn-dft-thresholds"}
+{"question_id": "test-a15", "fact": "MPR", "supported": false, "evidence_chunk_id": null}
+{"question_id": "test-a16", "fact": "256QAM", "supported": true, "evidence_chunk_id": "pn-output-power"}
+{"question_id": "test-a16", "fact": "error", "supported": true, "evidence_chunk_id": "pn-audit"}
+{"question_id": "test-a17", "fact": "30 kHz", "supported": false, "evidence_chunk_id": null}
+{"question_id": "test-a18", "fact": "布尔", "supported": true, "evidence_chunk_id": "pn-sem-ibe"}
+{"question_id": "test-a18", "fact": "not_evaluated", "supported": true, "evidence_chunk_id": "pn-sem-ibe"}

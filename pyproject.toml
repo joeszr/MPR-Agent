@@ -7,11 +7,28 @@ name = "rf-copilot"
 version = "0.1.0"
 description = "RF Copilot：基于 RAG 与工具调用的无线射频仿真诊断平台"
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy"]
+dependencies = ["numpy", "scipy", "pyyaml", "pydantic>=2,<3"]
 
 [project.optional-dependencies]
 plots = ["matplotlib"]
 dev = ["pytest"]
+demo = ["streamlit>=1.40,<2"]
+backend = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "SQLAlchemy>=2.0,<2.1",
+    "psycopg[binary]>=3,<4",
+    "alembic>=1,<2",
+    "redis>=5,<6",
+    "uvicorn>=0.30,<1",
+    "httpx>=0.27,<1",
+    "pyyaml>=6,<7",
+]
+agent = [
+    "langgraph==1.2.20",
+    "langgraph-checkpoint-postgres==3.2.0",
+]
 
 [tool.setuptools]
 # 根目录的三个模块
@@ -25,3 +42,9 @@ include = ["PAmodel*", "Checks*", "plots*", "rf_copilot*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "unit: fast tests that need no external service",
+    "integration: tests that use PostgreSQL or Redis",
+    "live: tests that call a real external service",
+    "slow: tests that take more than a few seconds",
+]

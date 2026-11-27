@@ -1,0 +1,15 @@
+{
+  "mode": "hybrid",
+  "k": 5,
+  "chunk_size": 250,
+  "glossary": false,
+  "chosen_on": "dev",
+  "dev_recall_at_5": {
+    "bm25": 0.888889,
+    "dense": 0.666667,
+    "hybrid": 0.888889,
+    "rerank": 0.888889
+  },
+  "corpus_sha256": "f33a39b48c60f51b750ec00f3f34f51c91c955db24c1493fabd7778142c2d0de",
+  "note": "chunk length and glossary were not varied: the corpus is seven fixed project notes and no glossary/embedding stack is installed; mode selection used dev Recall@5 only."
+}

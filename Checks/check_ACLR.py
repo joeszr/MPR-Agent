@@ -11,9 +11,9 @@ import numpy as np
 from matlab_builtins import log10
 
 
-def check_ACLR(orgin_aver_power, CBW, REF_SCS, NRB, ACLR_spec, FFT_factor,
+def measure_ACLR(orgin_aver_power, CBW, REF_SCS, NRB, ACLR_spec, FFT_factor,
                bins_per_1MHz):
-    """``check_ACLR.m`` – adjacent channel leakage ratio, returns 1 (pass) / 0."""
+    """Return main/adjacent powers and both measured ACLR values in dB."""
     psd = np.asarray(orgin_aver_power).ravel()
     len_psd = psd.size
 
@@ -40,9 +40,13 @@ def check_ACLR(orgin_aver_power, CBW, REF_SCS, NRB, ACLR_spec, FFT_factor,
     aclrright = main - aclr2
     aclrleft = main - aclr1
 
-    return 1 if (aclrright >= ACLR_spec and aclrleft >= ACLR_spec) else 0
+    return dict(main=mainpower, left=aclrpower1, right=aclrpower2, aclr_left=float(aclrleft), aclr_right=float(aclrright))
 
 
 # ----------------------------------------------------------------------------
 # SEM primitives
 # ----------------------------------------------------------------------------
+
+def check_ACLR(orgin_aver_power, CBW, REF_SCS, NRB, ACLR_spec, FFT_factor, bins_per_1MHz):
+    values = measure_ACLR(orgin_aver_power, CBW, REF_SCS, NRB, ACLR_spec, FFT_factor, bins_per_1MHz)
+    return 1 if values['aclr_right'] >= ACLR_spec and values['aclr_left'] >= ACLR_spec else 0

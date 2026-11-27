@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    name: unit tests (no external services)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,backend,agent]"
+      # tests/conftest.py marks every test that uses a PostgreSQL or Redis fixture as
+      # integration, so this selection is the "no external service" set.
+      - name: Pytest
+        run: pytest -m "not integration and not live and not slow"
+
+  integration:
+    name: integration tests (PostgreSQL + Redis)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rf_copilot
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: rf_copilot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rf_copilot -d rf_copilot_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://rf_copilot:ci_password@127.0.0.1:5432/rf_copilot_test
+      TEST_DATABASE_URL: postgresql+psycopg://rf_copilot:ci_password@127.0.0.1:5432/rf_copilot_test
+      REDIS_URL: redis://127.0.0.1:6379/0
+      RF_LLM_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,backend,agent]"
+      - name: Upgrade the test schema
+        run: alembic upgrade head
+      - name: Pytest
+        run: pytest -m "integration and not slow" tests/jobs tests/api tests/agent
+
+  check_public_docs:
+    name: only docs/project is public
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail when career or plan documents are tracked
+        run: |
+          leaked=$(git ls-files docs | grep -v '^docs/project/' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::Only docs/project may be committed; found:"
+            echo "$leaked"
+            exit 1
+          fi
+          echo "docs/ is limited to docs/project"

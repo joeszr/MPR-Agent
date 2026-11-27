@@ -1,0 +1,58 @@
+# 演示模式的脚本化决策。每条规则按关键词命中数选择，命中不到就走 default。
+# 约束：每个 steps 列表必须以 say 结尾（MockScript 会校验），args 里的 $last_job_id
+# 会被替换成上一次工具结果里的 job_id。回答里不要写带单位的数字——数值一致性检查会
+# 把它们替换成「见上表」，数字只能出现在工具结果和引用原文里。
+version: 1
+
+default:
+  - say: >-
+      我可以帮你检索 3GPP 射频规范与项目说明、提交 CP 波形仿真、对比两个已完成的实验。
+      请把问题说得更具体一些，例如「256QAM 的 EVM 要求」。
+
+rules:
+  - match: ["EVM", "误差矢量"]
+    steps:
+      - tool: search_knowledge
+        args:
+          query: "256QAM EVM 限值"
+      - say: >-
+          按检索到的项目说明，EVM 的判定限值随调制阶数变化，256QAM 对应最严的一档。
+          具体数值见下方「规范依据」里的引用原文，我没有在回答里另写数字——
+          模型不负责报数，读数以工具返回为准。
+
+  - match: ["ACLR", "邻道"]
+    steps:
+      - tool: search_knowledge
+        args:
+          query: "CP 波形 ACLR 限值"
+      - say: >-
+          邻道泄漏比的限值来自 CP 波形的判定阈值表，属于项目说明而不是 3GPP 原文。
+          引用条款和原文见下方，具体数值同样留在引用里。
+
+  - match: ["提交", "仿真", "跑一个", "跑一次"]
+    steps:
+      - tool: submit_simulation
+        args:
+          configs:
+            - waveform: cp
+              profile_id: fr1_100m_30k_legacy_v1
+              rb_start: 0
+              rb_count: 1
+              mod_order: 256
+              pa_model: HZW_HB
+              seed: 42
+              trials: 1
+              threshold_profile_id: legacy_cp_v1
+              engine_version: engine-v1
+      - tool: get_experiment
+        args:
+          job_id: $last_job_id
+      - say: >-
+          已经提交并查询到结果。判定结论和各项指标见「实验对比」一节，
+          其中每一项都来自工具返回，不是模型编的。要对比两个实验，用界面上的对比页选两个 job。
+
+  - match: ["对比", "比较", "差异"]
+    steps:
+      - say: >-
+          对比需要两个已完成的 job。请在对比页选择两个实验，或者把两个 job_id 发给我；
+          参数口径不一致时我只会列出差异，不会跨口径做差值。

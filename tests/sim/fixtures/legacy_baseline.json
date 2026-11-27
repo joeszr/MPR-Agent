@@ -1,0 +1,407 @@
+[
+  {
+    "id": "cp_left_1",
+    "kind": "real",
+    "outputpower": 27.307670595327824,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 27.307670595327824,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 0,
+      "rb_count": 1,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 1.688361399981659
+  },
+  {
+    "id": "cp_right_1",
+    "kind": "real",
+    "outputpower": 27.307671562950098,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 27.307671562950098,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 272,
+      "rb_count": 1,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.8621257999911904
+  },
+  {
+    "id": "cp_middle_12",
+    "kind": "real",
+    "outputpower": 26.14803316409723,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 26.14803316409723,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 120,
+      "rb_count": 12,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.8781902000191621
+  },
+  {
+    "id": "cp_left_24",
+    "kind": "real",
+    "outputpower": 25.593933760045214,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 25.593933760045214,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 0,
+      "rb_count": 24,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.9748874999932013
+  },
+  {
+    "id": "cp_right_24",
+    "kind": "real",
+    "outputpower": 25.59371312059481,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 25.59371312059481,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 249,
+      "rb_count": 24,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.8530371999950148
+  },
+  {
+    "id": "cp_middle_50",
+    "kind": "real",
+    "outputpower": 25.684465804598858,
+    "power_unit": "dB_ref",
+    "trials": [
+      {
+        "trial_index": 0,
+        "seed": 42,
+        "outputpower": 25.684465804598858,
+        "legacy_check_counts": {
+          "aclr": 1.0,
+          "sem": 1.0,
+          "ibe": 1.0,
+          "evm": 0.0
+        }
+      }
+    ],
+    "reason": null,
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "captured",
+    "origin": "legacy",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 100,
+      "rb_count": 50,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.8260252000181936
+  },
+  {
+    "id": "invalid_rb",
+    "kind": "invalid",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "1 validation error for SimConfig\n  Value error, RB allocation exceeds the radio profile [type=value_error, input_value={'waveform': 'cp', 'profi...e_version': 'engine-v1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "invalid",
+    "origin": "contract_validation",
+    "config": {
+      "waveform": "cp",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 273,
+      "rb_count": 1,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_cp_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.5785400999593548
+  },
+  {
+    "id": "dft_non_smooth",
+    "kind": "skip",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "dft_non_5_smooth",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "skipped",
+    "origin": "legacy",
+    "config": {
+      "waveform": "dft",
+      "profile_id": "fr1_100m_30k_legacy_v1",
+      "rb_start": 0,
+      "rb_count": 7,
+      "mod_order": 256,
+      "pa_model": "HZW_HB",
+      "seed": 42,
+      "trials": 1,
+      "threshold_profile_id": "legacy_dft_v1",
+      "engine_version": "engine-v1"
+    },
+    "elapsed_s": 0.8271948000183329
+  },
+  {
+    "id": "partial_trials_fail_whole",
+    "kind": "substitute",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "not_executed_in_task1",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "expected_only",
+    "origin": "expectation",
+    "expected": {
+      "status": "error",
+      "reason": "no_valid_point",
+      "output_power_db_ref": null
+    },
+    "elapsed_s": 0.5725056999945082
+  },
+  {
+    "id": "all_checks_pass",
+    "kind": "substitute",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "not_executed_in_task1",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "expected_only",
+    "origin": "expectation",
+    "expected": {
+      "status": "error",
+      "reason": "search_limit",
+      "output_power_db_ref": null
+    },
+    "elapsed_s": 0.5718943999963813
+  },
+  {
+    "id": "evm_equal_limit",
+    "kind": "substitute",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "not_executed_in_task1",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "expected_only",
+    "origin": "expectation",
+    "expected": {
+      "status": "fail",
+      "value": 3.5,
+      "limit": 3.5,
+      "margin": 0.0
+    },
+    "elapsed_s": 0.577998100023251
+  },
+  {
+    "id": "cp_ibe_not_evaluated",
+    "kind": "substitute",
+    "outputpower": null,
+    "power_unit": "dB_ref",
+    "trials": [],
+    "reason": "not_executed_in_task1",
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.2"
+    },
+    "status": "expected_only",
+    "origin": "expectation",
+    "expected": {
+      "status": "not_evaluated",
+      "metric": "ibe",
+      "value": null
+    },
+    "elapsed_s": 0.5716440000105649
+  }
+]
