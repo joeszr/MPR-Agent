@@ -45,6 +45,22 @@ def test_mock_mode_needs_no_llm_config():
     assert settings.llm_mode == 'mock'
 
 
+def test_empty_optional_llm_variables_are_treated_as_unset(monkeypatch):
+    # docker compose passes unset optional variables as empty strings.
+    for name in ('LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL', 'LLM_UNIT_PRICE_PER_1M'):
+        monkeypatch.setenv(name, '')
+    settings = Settings()
+    assert settings.llm_mode == 'mock' and settings.llm_unit_price_per_1m is None
+
+
+def test_live_mode_with_empty_variables_still_names_them(monkeypatch):
+    monkeypatch.setenv('RF_LLM_MODE', 'live')
+    for name in ('LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL', 'LLM_UNIT_PRICE_PER_1M'):
+        monkeypatch.setenv(name, '')
+    with pytest.raises(ValueError, match='LLM_UNIT_PRICE_PER_1M'):
+        Settings()
+
+
 def test_live_mode_requires_config(monkeypatch):
     monkeypatch.setenv('RF_LLM_MODE', 'live')
     with pytest.raises(ValidationError, match='LLM_API_KEY'):

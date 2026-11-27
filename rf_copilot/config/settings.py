@@ -9,8 +9,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Runtime settings shared by the API, worker, and scheduler."""
 
+    # env_ignore_empty: compose passes unset optional variables as "" (e.g.
+    # LLM_UNIT_PRICE_PER_1M: ${LLM_UNIT_PRICE_PER_1M:-}); treat them as not set instead of
+    # failing to parse "" as a number in mock mode.
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8',
-                                      extra='ignore', populate_by_name=True)
+                                      extra='ignore', populate_by_name=True,
+                                      env_ignore_empty=True)
 
     database_url: str
     redis_url: str = 'redis://127.0.0.1:6379/0'
