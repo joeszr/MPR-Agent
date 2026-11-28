@@ -4,6 +4,9 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 COPY requirements-backend.lock ./
 RUN pip install --no-cache-dir -r requirements-backend.lock
+# Retrieval runs on CPU in the container: CPU-only torch first, then the pinned closure.
+COPY requirements-rag.lock ./
+RUN pip install --no-cache-dir torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu     && pip install --no-cache-dir -r requirements-rag.lock
 COPY pyproject.toml matlab_builtins.py CP_ofdm_mainV6.py DFT_ofdm_mainV2.py ./
 COPY rf_copilot ./rf_copilot
 COPY PAmodel ./PAmodel

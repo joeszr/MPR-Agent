@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     qdrant_url: str = 'http://127.0.0.1:6333'
     models_dir: Path = ROOT / 'models'
     retrieval_device: Literal['cpu', 'cuda'] = 'cpu'
+    # Overrides the mode in data/knowledge/retrieval_config.json (RETRIEVAL_MODE). Hybrid by
+    # default: the cross-encoder reranker needs ~2 s per candidate on a laptop CPU.
+    retrieval_mode: Literal['dense', 'bm25', 'hybrid', 'rerank'] = 'hybrid'
 
     # Bounded agent: budgets are per-session counts; the lease admits one request at a time.
     agent_max_tools: int = Field(default=6, gt=0)

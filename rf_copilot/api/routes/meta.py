@@ -2,6 +2,8 @@
 
 from fastapi import APIRouter, Request
 
+from rf_copilot.rag.runtime import retrieval_state
+
 router = APIRouter(tags=['meta'])
 
 
@@ -10,6 +12,8 @@ def meta(request: Request) -> dict[str, object]:
     settings = getattr(request.app.state, 'settings', None)
     mode = getattr(settings, 'llm_mode', 'mock')
     payload: dict[str, object] = {'mode': mode, 'model': None, 'unit_price_per_1m': None}
+    retriever = getattr(request.app.state, 'retriever', None)
+    payload['retrieval'] = retrieval_state(retriever) if retriever is not None else None
     if mode == 'live':
         payload['model'] = settings.llm_model
         payload['unit_price_per_1m'] = settings.llm_unit_price_per_1m

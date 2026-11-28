@@ -3,6 +3,7 @@
   "rerank_k": 20,
   "final_k": 5,
   "rrf_k": 60,
+  "chunk_tokens": 250,
   "mode": "rerank",
   "score_threshold": null,
   "threshold_index_suffix": null

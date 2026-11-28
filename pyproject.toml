@@ -31,8 +31,9 @@ agent = [
 ]
 rag = [
     "python-docx>=1,<2",
-    "FlagEmbedding",
-    "qdrant-client>=1.12,<2",
+    "FlagEmbedding==1.4.2",
+    # The client must stay within one minor version of the compose Qdrant server (1.12).
+    "qdrant-client>=1.12,<1.13",
 ]
 
 [tool.setuptools]

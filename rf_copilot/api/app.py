@@ -17,6 +17,7 @@ from rf_copilot.jobs.dispatch.redis_queue import RedisJobQueue
 from rf_copilot.jobs.cache import ResultCache
 from rf_copilot.jobs.repository import JobRepository
 from rf_copilot.jobs.service import ExperimentService
+from rf_copilot.rag.runtime import build_retriever
 from .routes import experiments, health, meta, questions
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,8 @@ def _error(request: Request, status_code: int, code: str, message: str) -> JSONR
     )
 
 
-def create_app(service: ExperimentService, agent=None, settings=None) -> FastAPI:
+def create_app(service: ExperimentService | None, agent=None, settings=None,
+               retriever=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         yield
@@ -47,6 +49,7 @@ def create_app(service: ExperimentService, agent=None, settings=None) -> FastAPI
     app.state.service = service
     app.state.agent = agent
     app.state.settings = settings
+    app.state.retriever = retriever
 
     @app.middleware('http')
     async def attach_request_id(request: Request, call_next):
@@ -97,8 +100,9 @@ def build() -> FastAPI:
     service = ExperimentService(
         JobRepository(session_factory), RedisJobQueue(redis_client, prefix=settings.queue_prefix),
         ResultCache(redis_client, prefix=settings.result_prefix, ttl_s=settings.result_ttl_s))
-    agent = build_agent(settings, session_factory, service)
-    app = create_app(service, agent=agent, settings=settings)
+    retriever = build_retriever(settings, redis_client)
+    agent = build_agent(settings, session_factory, service, retriever=retriever)
+    app = create_app(service, agent=agent, settings=settings, retriever=retriever)
     app.state.session_factory = session_factory
     app.state.redis_client = redis_client
     app.state.close = agent.close if agent is not None else None

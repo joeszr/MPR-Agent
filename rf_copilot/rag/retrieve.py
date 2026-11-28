@@ -59,6 +59,8 @@ class RetrievalConfig(Contract):
     rerank_k: int = Field(default=20, gt=0)
     final_k: int = Field(default=5, gt=0)
     rrf_k: int = Field(default=60, gt=0)
+    # Chunk length the index was built with; part of IndexVersion.
+    chunk_tokens: int = Field(default=250, gt=0)
     mode: Mode = 'rerank'
     score_threshold: float | None = None
     # The threshold is only meaningful for the index (corpus + models) it was calibrated on.

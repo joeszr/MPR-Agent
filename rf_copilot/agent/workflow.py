@@ -3,9 +3,8 @@
 import json
 import logging
 import operator
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Annotated, Any, TypedDict
 from uuid import UUID, uuid4
 
@@ -23,8 +22,8 @@ from rf_copilot.llm.client import LLMClient, Message, OpenAICompatibleClient, To
 from rf_copilot.llm.mock import MockLLM, load_script
 from rf_copilot.llm.usage import LLMBudgetExceeded, MeteredLLM, UsageLedger, current_session
 from rf_copilot.rag.answer import Answer, Citation
-from rf_copilot.rag.corpus import DEFAULT_CORPUS_PATHS, load_corpus
 from rf_copilot.rag.retrieve import Retriever
+from rf_copilot.rag.runtime import build_retriever
 from .models import AgentSession
 from .report import check_numbers, render_comparison
 from .schemas import AgentResponse, Comparison, QuestionRequest
@@ -384,7 +383,7 @@ def _render_report(text: str, citations: list[Citation], table: str, flags: list
 
 def build_agent(settings: Settings, session_factory: sessionmaker,
                 experiments: ExperimentService,
-                corpus_paths: Sequence[Path] = DEFAULT_CORPUS_PATHS) -> AgentService | None:
+                retriever: Retriever | None = None) -> AgentService | None:
     """Assemble the agent: scripted in mock mode, a real provider in live mode."""
     llm: LLMClient
     if settings.llm_mode == 'live':
@@ -399,7 +398,8 @@ def build_agent(settings: Settings, session_factory: sessionmaker,
         llm = MeteredLLM(client, ledger, settings.llm_model, settings.llm_max_tokens)
     else:
         llm = MockLLM(load_script(settings.mock_script_path))
-    retriever = Retriever(load_corpus(corpus_paths))
+    if retriever is None:
+        retriever = build_retriever(settings)
     limits = AgentLimits(max_tools=settings.agent_max_tools,
                          max_experiments=settings.agent_max_experiments,
                          max_rounds=settings.agent_max_rounds, lease_s=settings.agent_lease_s)

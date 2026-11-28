@@ -10,6 +10,10 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/0
     QDRANT_URL: http://qdrant:6333
     MODELS_DIR: /app/models
+    RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid}
+    RETRIEVAL_DEVICE: cpu
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
     RF_LLM_MODE: ${RF_LLM_MODE:-mock}
     LLM_BASE_URL: ${LLM_BASE_URL:-}
     LLM_API_KEY: ${LLM_API_KEY:-}
