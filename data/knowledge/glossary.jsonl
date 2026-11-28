@@ -1,0 +1,79 @@
+{"term": "ACLR", "expansion": "Adjacent Channel Leakage Ratio", "zh_aliases": ["邻道泄漏比", "邻道泄露比", "邻信道泄漏比"], "source": "TS 38.101-1 §3.3"}
+{"term": "ACS", "expansion": "Adjacent Channel Selectivity", "zh_aliases": ["邻道选择性"], "source": "TS 38.101-1 §3.3"}
+{"term": "A-MPR", "expansion": "Additional Maximum Power Reduction", "zh_aliases": ["附加最大功率回退", "额外最大功率回退"], "source": "TS 38.101-1 §3.3"}
+{"term": "ARFCN", "expansion": "Absolute Radio Frequency Channel Number", "zh_aliases": ["绝对射频信道号", "频点号"], "source": "TR 21.905"}
+{"term": "BPSK", "expansion": "Binary Phase Shift Keying", "zh_aliases": ["二进制相移键控"], "source": "TR 21.905"}
+{"term": "BW", "expansion": "Bandwidth", "zh_aliases": ["带宽"], "source": "TR 21.905"}
+{"term": "BWP", "expansion": "Bandwidth Part", "zh_aliases": ["带宽部分"], "source": "TR 21.905"}
+{"term": "CA", "expansion": "Carrier Aggregation", "zh_aliases": ["载波聚合"], "source": "TR 21.905"}
+{"term": "CBW", "expansion": "Channel Bandwidth", "zh_aliases": ["信道带宽"], "source": "TS 38.101-1 §3.3"}
+{"term": "CC", "expansion": "Component Carrier", "zh_aliases": ["成员载波", "分量载波"], "source": "TR 21.905"}
+{"term": "CP", "expansion": "Cyclic Prefix", "zh_aliases": ["循环前缀"], "source": "TR 21.905"}
+{"term": "CP-OFDM", "expansion": "Cyclic Prefix-OFDM", "zh_aliases": ["循环前缀OFDM", "CP波形"], "source": "TS 38.101-1 §3.3"}
+{"term": "CW", "expansion": "Continuous Wave", "zh_aliases": ["连续波"], "source": "TR 21.905"}
+{"term": "DC", "expansion": "Dual Connectivity", "zh_aliases": ["双连接"], "source": "TR 21.905"}
+{"term": "DFT", "expansion": "Discrete Fourier Transform", "zh_aliases": ["离散傅里叶变换"], "source": "TR 21.905"}
+{"term": "DFT-s-OFDM", "expansion": "Discrete Fourier Transform-spread-OFDM", "zh_aliases": ["DFT扩展OFDM", "DFT波形", "单载波波形"], "source": "TS 38.101-1 §3.3"}
+{"term": "DL", "expansion": "Downlink", "zh_aliases": ["下行"], "source": "TR 21.905"}
+{"term": "DMRS", "expansion": "Demodulation Reference Signal", "zh_aliases": ["解调参考信号"], "source": "TR 21.905"}
+{"term": "EIRP", "expansion": "Effective Isotropic Radiated Power", "zh_aliases": ["等效全向辐射功率"], "source": "TS 38.101-1 §3.3"}
+{"term": "EN-DC", "expansion": "E-UTRA NR Dual Connectivity", "zh_aliases": ["LTE与NR双连接"], "source": "TS 38.101-1 §3.3"}
+{"term": "E-UTRA", "expansion": "Evolved Universal Terrestrial Radio Access", "zh_aliases": ["演进的通用陆地无线接入"], "source": "TR 21.905"}
+{"term": "EVM", "expansion": "Error Vector Magnitude", "zh_aliases": ["误差矢量幅度", "误差向量幅度", "矢量误差幅度"], "source": "TS 38.101-1 §3.3"}
+{"term": "FDD", "expansion": "Frequency Division Duplex", "zh_aliases": ["频分双工"], "source": "TR 21.905"}
+{"term": "FFT", "expansion": "Fast Fourier Transform", "zh_aliases": ["快速傅里叶变换"], "source": "TR 21.905"}
+{"term": "FR1", "expansion": "Frequency Range 1", "zh_aliases": ["频率范围1", "低频段"], "source": "TS 38.101-1 §3.3"}
+{"term": "FR2", "expansion": "Frequency Range 2", "zh_aliases": ["频率范围2", "毫米波频段"], "source": "TS 38.101-1 §3.3"}
+{"term": "HPUE", "expansion": "High Power UE", "zh_aliases": ["高功率终端"], "source": "TS 38.101-1 §3.3"}
+{"term": "IBE", "expansion": "In-Band Emission", "zh_aliases": ["带内发射", "带内辐射"], "source": "TS 38.101-1 §3.3"}
+{"term": "IFFT", "expansion": "Inverse Fast Fourier Transform", "zh_aliases": ["快速傅里叶逆变换"], "source": "TR 21.905"}
+{"term": "IMD", "expansion": "Intermodulation Distortion", "zh_aliases": ["互调失真"], "source": "TS 38.101-1 §3.3"}
+{"term": "LTE", "expansion": "Long Term Evolution", "zh_aliases": ["长期演进"], "source": "TR 21.905"}
+{"term": "MBW", "expansion": "Measurement Bandwidth", "zh_aliases": ["测量带宽"], "source": "TS 38.101-1 §3.3"}
+{"term": "MCS", "expansion": "Modulation and Coding Scheme", "zh_aliases": ["调制编码方式"], "source": "TR 21.905"}
+{"term": "MIMO", "expansion": "Multiple Input Multiple Output", "zh_aliases": ["多输入多输出", "多天线"], "source": "TR 21.905"}
+{"term": "MOP", "expansion": "Maximum Output Power", "zh_aliases": ["最大输出功率"], "source": "TS 38.101-1 §3.3"}
+{"term": "MPR", "expansion": "Maximum Power Reduction", "zh_aliases": ["最大功率回退", "最大功率降低"], "source": "TS 38.101-1 §3.3"}
+{"term": "MSD", "expansion": "Maximum Sensitivity Degradation", "zh_aliases": ["最大灵敏度恶化"], "source": "TS 38.101-1 §3.3"}
+{"term": "NR", "expansion": "New Radio", "zh_aliases": ["新空口"], "source": "TR 21.905"}
+{"term": "NS", "expansion": "Network Signalling", "zh_aliases": ["网络信令值"], "source": "TS 38.101-1 §3.3"}
+{"term": "OBW", "expansion": "Occupied Bandwidth", "zh_aliases": ["占用带宽"], "source": "TS 38.101-1 §3.3"}
+{"term": "OFDM", "expansion": "Orthogonal Frequency Division Multiplexing", "zh_aliases": ["正交频分复用"], "source": "TR 21.905"}
+{"term": "OOB", "expansion": "Out-of-band", "zh_aliases": ["带外"], "source": "TS 38.101-1 §3.3"}
+{"term": "OTA", "expansion": "Over The Air", "zh_aliases": ["空口测试", "辐射测试"], "source": "TS 38.101-1 §3.3"}
+{"term": "PA", "expansion": "Power Amplifier", "zh_aliases": ["功放", "功率放大器"], "source": "TR 21.905"}
+{"term": "PAPR", "expansion": "Peak-to-Average Power Ratio", "zh_aliases": ["峰均比", "峰值平均功率比"], "source": "TS 38.101-1 §3.3"}
+{"term": "PC", "expansion": "Power Class", "zh_aliases": ["功率等级"], "source": "TS 38.101-1 §3.3"}
+{"term": "PC2", "expansion": "Power Class 2", "zh_aliases": ["功率等级2"], "source": "TS 38.101-1 §3.3"}
+{"term": "PC3", "expansion": "Power Class 3", "zh_aliases": ["功率等级3"], "source": "TS 38.101-1 §3.3"}
+{"term": "PCMAX", "expansion": "Configured Maximum Output Power", "zh_aliases": ["配置最大输出功率"], "source": "TS 38.101-1 §3.3"}
+{"term": "PDSCH", "expansion": "Physical Downlink Shared Channel", "zh_aliases": ["物理下行共享信道"], "source": "TR 21.905"}
+{"term": "P-MPR", "expansion": "Power Management Maximum Power Reduction", "zh_aliases": ["功率管理最大功率回退"], "source": "TS 38.101-1 §3.3"}
+{"term": "PRACH", "expansion": "Physical Random Access Channel", "zh_aliases": ["物理随机接入信道"], "source": "TR 21.905"}
+{"term": "PRB", "expansion": "Physical Resource Block", "zh_aliases": ["物理资源块"], "source": "TR 21.905"}
+{"term": "PSD", "expansion": "Power Spectral Density", "zh_aliases": ["功率谱密度"], "source": "TS 38.101-1 §3.3"}
+{"term": "PUCCH", "expansion": "Physical Uplink Control Channel", "zh_aliases": ["物理上行控制信道"], "source": "TR 21.905"}
+{"term": "PUSCH", "expansion": "Physical Uplink Shared Channel", "zh_aliases": ["物理上行共享信道"], "source": "TR 21.905"}
+{"term": "QAM", "expansion": "Quadrature Amplitude Modulation", "zh_aliases": ["正交幅度调制"], "source": "TR 21.905"}
+{"term": "QPSK", "expansion": "Quadrature Phase Shift Keying", "zh_aliases": ["正交相移键控"], "source": "TR 21.905"}
+{"term": "RB", "expansion": "Resource Block", "zh_aliases": ["资源块"], "source": "TR 21.905"}
+{"term": "RBW", "expansion": "Resolution Bandwidth", "zh_aliases": ["分辨率带宽"], "source": "TS 38.101-1 §3.3"}
+{"term": "REFSENS", "expansion": "Reference Sensitivity", "zh_aliases": ["参考灵敏度"], "source": "TS 38.101-1 §3.3"}
+{"term": "RF", "expansion": "Radio Frequency", "zh_aliases": ["射频"], "source": "TR 21.905"}
+{"term": "RMC", "expansion": "Reference Measurement Channel", "zh_aliases": ["参考测量信道"], "source": "TS 38.101-1 §3.3"}
+{"term": "RMS", "expansion": "Root Mean Square", "zh_aliases": ["均方根"], "source": "TR 21.905"}
+{"term": "RX", "expansion": "Receiver", "zh_aliases": ["接收机"], "source": "TR 21.905"}
+{"term": "SAR", "expansion": "Specific Absorption Rate", "zh_aliases": ["比吸收率"], "source": "TS 38.101-1 §3.3"}
+{"term": "SCS", "expansion": "Subcarrier Spacing", "zh_aliases": ["子载波间隔"], "source": "TS 38.101-1 §3.3"}
+{"term": "SEM", "expansion": "Spectrum Emission Mask", "zh_aliases": ["频谱发射模板", "频谱辐射模板"], "source": "TS 38.101-1 §3.3"}
+{"term": "SINR", "expansion": "Signal to Interference plus Noise Ratio", "zh_aliases": ["信干噪比"], "source": "TR 21.905"}
+{"term": "SNR", "expansion": "Signal to Noise Ratio", "zh_aliases": ["信噪比"], "source": "TR 21.905"}
+{"term": "SRS", "expansion": "Sounding Reference Signal", "zh_aliases": ["探测参考信号"], "source": "TR 21.905"}
+{"term": "SUL", "expansion": "Supplementary Uplink", "zh_aliases": ["补充上行"], "source": "TS 38.101-1 §3.3"}
+{"term": "TDD", "expansion": "Time Division Duplex", "zh_aliases": ["时分双工"], "source": "TR 21.905"}
+{"term": "TPC", "expansion": "Transmit Power Control", "zh_aliases": ["发射功率控制"], "source": "TR 21.905"}
+{"term": "TRP", "expansion": "Total Radiated Power", "zh_aliases": ["总辐射功率"], "source": "TS 38.101-1 §3.3"}
+{"term": "TX", "expansion": "Transmitter", "zh_aliases": ["发射机"], "source": "TR 21.905"}
+{"term": "UE", "expansion": "User Equipment", "zh_aliases": ["终端", "用户设备"], "source": "TR 21.905"}
+{"term": "UL", "expansion": "Uplink", "zh_aliases": ["上行"], "source": "TR 21.905"}
+{"term": "UTRA", "expansion": "Universal Terrestrial Radio Access", "zh_aliases": ["通用陆地无线接入"], "source": "TR 21.905"}
