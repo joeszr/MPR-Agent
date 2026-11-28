@@ -1,0 +1,9 @@
+{
+  "recall_k": 20,
+  "rerank_k": 20,
+  "final_k": 5,
+  "rrf_k": 60,
+  "mode": "rerank",
+  "score_threshold": null,
+  "threshold_index_suffix": null
+}
