@@ -21,6 +21,22 @@
 
 因此：本项目的检索与回答结论只适用于这份语料；语料外的技术问题，系统应当回答"没有证据"。
 
+### 1.1 本地规范语料（不进 Git）
+
+规范原文（TS 38.101-1、TR 21.905）的版权归 3GPP 组织伙伴所有，复制或再分发需要书面许可
+（[3GPP Terms of Use](https://www.3gpp.org/terms-of-use)）。本仓库是公开的，所以：
+
+| 内容 | 位置 | 是否提交 |
+|---|---|---|
+| 原始 docx | `data/raw/` | 否（`.gitignore`、`.dockerignore`） |
+| 来源清单：文件名、版本、发布、sha256、来源页、下载日期 | `data/raw/manifest.jsonl` | 是，只有元数据 |
+| 校对后的规范块 | `data/knowledge/local/standard_chunks.jsonl` | 否；容器运行时只读挂载 |
+
+CI 的 `check_public_docs` 在 `data/raw/`（清单除外）或 `data/knowledge/local/` 下发现被跟踪的文件就失败。
+语料由 `rf_copilot.rag.corpus.load_corpus` 合并两份文件，本地文件不存在时跳过；
+**干净 clone 只有上面 7 条项目说明**，检索会说明自己处于降级状态。
+`verify_manifest` 校验本地原文与清单的哈希一致，原文被替换会报错。
+
 ## 2. 题集
 
 | 项目 | 值 |

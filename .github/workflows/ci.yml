@@ -79,3 +79,12 @@ jobs:
             exit 1
           fi
           echo "docs/ is limited to docs/project"
+      - name: Fail when 3GPP spec text or spec chunks are tracked
+        run: |
+          leaked=$(git ls-files data/raw data/knowledge/local | grep -v '^data/raw/manifest.jsonl$' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::3GPP documents and spec chunks must stay local; found:"
+            echo "$leaked"
+            exit 1
+          fi
+          echo "no spec text is tracked"

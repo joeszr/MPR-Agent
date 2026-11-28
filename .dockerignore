@@ -11,3 +11,6 @@ outputs
 docs
 tests
 pytest-of-hp
+data/raw
+data/knowledge/local
+models

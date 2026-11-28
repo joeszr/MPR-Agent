@@ -6,12 +6,11 @@ index (dense vectors, BM25, reranking) replaces this implementation behind the
 same contract.
 """
 
-import json
 import math
 import re
 from collections import Counter
-from pathlib import Path
 
+from .corpus import load_chunks  # noqa: F401  (re-exported)
 from .schemas import Chunk, Hit, RetrievalFilter, RetrievalResult
 
 _TOKEN = re.compile(r'[a-z0-9]+(?:[.\-_/][a-z0-9]+)*')
@@ -25,24 +24,6 @@ def tokenize(text: str) -> list[str]:
         tokens.extend(block)
         tokens.extend(block[index:index + 2] for index in range(len(block) - 1))
     return tokens
-
-
-def load_chunks(path: Path) -> list[Chunk]:
-    chunks: list[Chunk] = []
-    seen: set[str] = set()
-    for line_number, raw in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-        line = raw.strip()
-        if not line or line.startswith('#'):
-            continue
-        try:
-            chunk = Chunk.model_validate(json.loads(line))
-        except ValueError as exc:
-            raise ValueError(f'{path}:{line_number}: invalid chunk: {exc}') from exc
-        if chunk.id in seen:
-            raise ValueError(f'{path}:{line_number}: duplicate chunk id {chunk.id!r}')
-        seen.add(chunk.id)
-        chunks.append(chunk)
-    return chunks
 
 
 class Retriever:

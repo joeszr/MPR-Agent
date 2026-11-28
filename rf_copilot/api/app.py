@@ -2,7 +2,6 @@
 
 import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
@@ -21,7 +20,6 @@ from rf_copilot.jobs.service import ExperimentService
 from .routes import experiments, health, meta, questions
 
 logger = logging.getLogger(__name__)
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _request_id(request: Request) -> str:
@@ -99,8 +97,7 @@ def build() -> FastAPI:
     service = ExperimentService(
         JobRepository(session_factory), RedisJobQueue(redis_client, prefix=settings.queue_prefix),
         ResultCache(redis_client, prefix=settings.result_prefix, ttl_s=settings.result_ttl_s))
-    agent = build_agent(settings, session_factory, service,
-                        corpus_path=ROOT / 'data' / 'knowledge' / 'chunks.jsonl')
+    agent = build_agent(settings, session_factory, service)
     app = create_app(service, agent=agent, settings=settings)
     app.state.session_factory = session_factory
     app.state.redis_client = redis_client

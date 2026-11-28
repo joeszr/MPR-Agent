@@ -30,3 +30,8 @@ docs/*
 
 # pytest basetemp left in the repo root
 pytest-of-*/
+
+# 3GPP 规范原文与规范块只留本地（复制需 3GPP 组织伙伴书面许可）；只提交来源清单。
+/data/raw/*
+!/data/raw/manifest.jsonl
+/data/knowledge/local/

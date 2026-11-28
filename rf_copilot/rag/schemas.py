@@ -1,6 +1,7 @@
 """Traceable knowledge chunks and the retrieval contracts the agent depends on."""
 
 import hashlib
+import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -27,6 +28,7 @@ class Chunk(Contract):
     duplex: str | None = None
     power_class: str | None = None
     source_url: str | None = None
+    is_table: bool = False
     content_hash: str = ''
 
     @model_validator(mode='before')
@@ -62,3 +64,23 @@ class RetrievalResult(Contract):
     hits: list[Hit] = Field(default_factory=list)
     reason: str | None = None
     expanded_query: str = ''
+    mode: str = 'bm25'
+    warnings: list[str] = Field(default_factory=list)
+
+
+class IndexVersion(Contract):
+    """Everything that, if changed, makes stored vectors unusable for the running code."""
+
+    corpus_sha256: str = Field(min_length=1)
+    embedding_model: str = Field(min_length=1)
+    embedding_revision: str = Field(min_length=1)
+    dimension: int = Field(gt=0)
+    reranker_model: str | None = None
+    reranker_revision: str | None = None
+    tokenizer_version: str = Field(min_length=1)
+    chunk_tokens: int = Field(gt=0)
+
+    def suffix(self) -> str:
+        canonical = json.dumps(self.model_dump(mode='json'), sort_keys=True,
+                               separators=(',', ':'))
+        return hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]
