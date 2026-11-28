@@ -6,7 +6,9 @@ Startup checks, in order; the first failure decides what is left out and is reco
 * ``models_missing``     – the pinned BGE-M3 / reranker weights are not in ``models_dir``;
 * ``qdrant_unreachable`` – the vector store cannot be reached;
 * ``index_missing``      – no collection for the *current* ``IndexVersion`` (a changed
-  corpus, model revision or chunk length never reads an old collection).
+  corpus, model revision or chunk length never reads an old collection);
+* ``index_incomplete``   – the collection has fewer points than the corpus has chunks
+  (an interrupted ingest).
 
 Without dense components every request runs BM25 and says so.
 """
@@ -79,11 +81,14 @@ def build_retriever(settings: Settings, redis=None, *,
                     glossary_path: Path = GLOSSARY_PATH, config_path: Path = CONFIG_PATH,
                     load_models: Callable[[Settings], tuple[Any, Any]] = load_bge_models,
                     make_store: Callable[[Settings], Any] = qdrant_store,
-                    reranker_identity: ModelId | None = None) -> Retriever:
+                    reranker_identity: ModelId | None = None,
+                    chunk_tokens: int | None = None) -> Retriever:
     chunks = load_corpus(corpus_paths)
     glossary = load_glossary(glossary_path) if glossary_path.exists() else Glossary([])
     config = load_retrieval_config(config_path) if config_path.exists() else RetrievalConfig()
     config = config.model_copy(update={'mode': settings.retrieval_mode})
+    if chunk_tokens is not None:  # chunk-length ablation: pick the index built at that length
+        config = config.model_copy(update={'chunk_tokens': chunk_tokens})
     base = dict(chunks=chunks, glossary=glossary, config=config, cache=redis)
     if config.mode == 'bm25':
         return Retriever(**base)
@@ -102,6 +107,7 @@ def build_retriever(settings: Settings, redis=None, *,
     try:
         store = make_store(settings)
         present = store.exists(version)
+        complete = present and store.count(version) == len(chunks)
     except Exception as exc:  # noqa: BLE001
         logger.warning('vector store unreachable: %s', exc)
         return Retriever(**base, reranker=reranker, startup_warnings=['qdrant_unreachable'])
@@ -109,6 +115,9 @@ def build_retriever(settings: Settings, redis=None, *,
         logger.warning('no collection for index %s; run python -m rf_copilot.rag.ingest',
                        version.suffix())
         return Retriever(**base, reranker=reranker, startup_warnings=['index_missing'])
+    if not complete:
+        logger.warning('collection for index %s is incomplete; re-run ingest', version.suffix())
+        return Retriever(**base, reranker=reranker, startup_warnings=['index_incomplete'])
     return Retriever(**base, embedder=embedder, store=store, reranker=reranker,
                      index_version=version)
 

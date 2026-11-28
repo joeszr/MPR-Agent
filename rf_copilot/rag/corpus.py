@@ -56,11 +56,21 @@ def load_corpus(paths: Sequence[Path] = DEFAULT_CORPUS_PATHS) -> list[Chunk]:
     return merged
 
 
+_IDENTITY_FIELDS = ('id', 'text', 'document_id', 'version', 'kind', 'release', 'clause',
+                    'section', 'band', 'duplex', 'power_class', 'is_table')
+
+
 def corpus_sha256(chunks: Sequence[Chunk]) -> str:
-    """Order-independent fingerprint of the corpus content."""
+    """Order-independent fingerprint of everything that is embedded or filtered on.
+
+    Computed from the fields themselves (not ``content_hash``), so an edited section path
+    or clause number also produces a new index identity.
+    """
     digest = hashlib.sha256()
     for chunk in sorted(chunks, key=lambda c: c.id):
-        digest.update(f'{chunk.id}\t{chunk.content_hash}\n'.encode('utf-8'))
+        fields = {name: getattr(chunk, name) for name in _IDENTITY_FIELDS}
+        digest.update(json.dumps(fields, ensure_ascii=False, sort_keys=True).encode('utf-8'))
+        digest.update(b'\n')
     return digest.hexdigest()
 
 

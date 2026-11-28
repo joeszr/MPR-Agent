@@ -34,7 +34,9 @@ class Chunk(Contract):
     @model_validator(mode='before')
     @classmethod
     def fill_content_hash(cls, data: Any) -> Any:
-        if isinstance(data, dict) and not data.get('content_hash'):
+        # Always recomputed: a reviewer editing ``text`` in a JSONL file must not leave a
+        # stale hash behind (the index identity is derived from the content).
+        if isinstance(data, dict):
             text = data.get('text') or ''
             digest = hashlib.sha256(str(text).encode('utf-8')).hexdigest()
             return {**data, 'content_hash': digest}

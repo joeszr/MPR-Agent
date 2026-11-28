@@ -30,7 +30,10 @@ def answer_question(question, retriever, limit: int = 5, mode: str | None = None
         return {**base, 'status': 'no_evidence', 'text': '没有找到可引用的证据。',
                 'citations': [], 'retrieved_chunk_ids': []}
     top = hits[:2]
-    text = '根据检索到的资料：' + '；'.join(f'[{chunk.id}] {chunk.text}' for chunk in top)
+    # Spec text is local-only: answers name standard chunks by id, never copy them.
+    text = '根据检索到的资料：' + '；'.join(
+        f'[{chunk.id}]' if chunk.kind == 'standard' else f'[{chunk.id}] {chunk.text}'
+        for chunk in top)
     citations = [_citation(chunk) for chunk in hits]
     return {**base, 'status': 'ok', 'text': text,
             'citations': [citation.model_dump(mode='json') for citation in citations],
@@ -84,7 +87,18 @@ def summarize(questions: list, records: list[dict[str, Any]],
 def _citation(chunk: Chunk) -> Citation:
     return Citation(chunk_id=chunk.id, document_id=chunk.document_id,
                     version=chunk.version, clause=chunk.clause, page=chunk.page,
-                    source_url=chunk.source_url, quote=chunk.text[:160])
+                    source_url=chunk.source_url, quote=chunk.text[:160], kind=chunk.kind)
+
+
+def redact_spec_text(record: dict[str, Any]) -> dict[str, Any]:
+    """Drop quotes of standard chunks before a record is written to data/eval/runs.
+
+    Annotation runs on the full quotes first; the run file keeps the chunk id, clause and
+    source so the evidence stays traceable without republishing 3GPP text.
+    """
+    citations = [{**c, 'quote': None} if c.get('kind') == 'standard' else c
+                 for c in record.get('citations') or []]
+    return {**record, 'citations': citations}
 
 
 def _normalise(text: str) -> str:

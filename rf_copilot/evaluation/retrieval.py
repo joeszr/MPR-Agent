@@ -32,13 +32,14 @@ def corpus_paths(corpus_dir: Path) -> tuple[Path, Path]:
     return notes, local
 
 
-def eval_retriever(mode: str, paths: Sequence[Path], device: str = 'cpu') -> Retriever:
+def eval_retriever(mode: str, paths: Sequence[Path], device: str = 'cpu',
+                   chunk_tokens: int | None = None) -> Retriever:
     from rf_copilot.config.settings import Settings
     from rf_copilot.rag.runtime import build_retriever
 
     settings = Settings(database_url=_UNUSED_DATABASE, retrieval_mode=mode,
                         retrieval_device=device)
-    return build_retriever(settings, corpus_paths=paths)
+    return build_retriever(settings, corpus_paths=paths, chunk_tokens=chunk_tokens)
 
 
 def candidate_count(chunks: Sequence[Chunk], filters: RetrievalFilter | None) -> int:

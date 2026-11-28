@@ -25,9 +25,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from .corpus import load_chunks  # noqa: F401  (re-exported for older imports)
+from .corpus import corpus_sha256, load_chunks  # noqa: F401  (load_chunks re-exported)
 from .glossary import Glossary
 from .schemas import Chunk, Contract, Hit, IndexVersion, RetrievalFilter, RetrievalResult
 
@@ -63,8 +63,16 @@ class RetrievalConfig(Contract):
     chunk_tokens: int = Field(default=250, gt=0)
     mode: Mode = 'rerank'
     score_threshold: float | None = None
-    # The threshold is only meaningful for the index (corpus + models) it was calibrated on.
+    # The threshold is only meaningful for the index (corpus + models) and the mode whose
+    # score scale it was calibrated on (RRF ~0.03, cross-encoder 0-1, BM25 unbounded).
     threshold_index_suffix: str | None = None
+    threshold_mode: Mode | None = None
+
+    @model_validator(mode='after')
+    def threshold_names_its_mode(self) -> 'RetrievalConfig':
+        if self.score_threshold is not None and self.threshold_mode is None:
+            raise ValueError('score_threshold requires threshold_mode')
+        return self
 
 
 def load_retrieval_config(path: Path) -> RetrievalConfig:
@@ -139,6 +147,7 @@ class Retriever:
         self.startup_warnings = list(startup_warnings)
         self.cache_hits = 0
         self._bm25 = _BM25(chunks)
+        self._corpus_sha256 = corpus_sha256(chunks)
 
     @property
     def chunks(self) -> list[Chunk]:
@@ -212,7 +221,7 @@ class Retriever:
         threshold = self.config.score_threshold
         if threshold is not None:
             calibrated = (self.config.threshold_index_suffix == self.index_suffix
-                          and mode == self.config.mode)
+                          and mode == self.config.threshold_mode)
             if not calibrated:
                 warnings.append('threshold_uncalibrated')
             elif hits[0].score < threshold:
@@ -271,7 +280,8 @@ class Retriever:
         payload: dict[str, Any] = {
             'query': query, 'filters': filters.model_dump() if filters else None,
             'limit': limit, 'mode': mode, 'glossary': self._glossary.sha256,
-            'index': self.index_suffix, 'config': self.config.model_dump(),
+            'index': self.index_suffix, 'corpus': self._corpus_sha256,
+            'config': self.config.model_dump(),
             'startup': self.startup_warnings,
         }
         canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True)

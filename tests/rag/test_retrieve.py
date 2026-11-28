@@ -158,7 +158,7 @@ def retriever_broken_store():
 def _threshold(suffix_of):
     embedder, reranker = HashEmbedder(64), KeywordReranker()
     suffix = index_version_for(AB, embedder, reranker, chunk_tokens=250).suffix()
-    return _hybrid(config=RetrievalConfig(score_threshold=0.5,
+    return _hybrid(config=RetrievalConfig(score_threshold=0.5, threshold_mode='rerank',
                                           threshold_index_suffix=suffix_of(suffix)))
 
 
@@ -307,7 +307,7 @@ def test_unknown_mode_rejected(retriever_ab):
 
 def test_config_file_round_trip(tmp_path):
     path = tmp_path / 'retrieval_config.json'
-    path.write_text(json.dumps({'mode': 'hybrid', 'score_threshold': 0.4,
+    path.write_text(json.dumps({'mode': 'hybrid', 'score_threshold': 0.4, 'threshold_mode': 'hybrid',
                                 'threshold_index_suffix': 'abc'}), encoding='utf-8')
     config = load_retrieval_config(path)
     assert (config.mode, config.recall_k, config.rrf_k, config.final_k) == ('hybrid', 20, 60, 5)
@@ -334,3 +334,8 @@ def test_dense_recall_only_sees_filtered_candidates(retriever_ab):
     retriever_ab.search('ACLR', RetrievalFilter(version='B'), mode='dense')
     assert seen['ids'] == {'b-aclr', 'b-mpr'}
     assert np.isfinite(retriever_ab.search('ACLR', mode='dense').hits[0].score)
+
+
+def test_threshold_without_its_mode_is_rejected():
+    with pytest.raises(ValueError, match='threshold_mode'):
+        RetrievalConfig(score_threshold=0.4)

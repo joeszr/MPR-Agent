@@ -8,7 +8,7 @@ from pathlib import Path
 
 from rf_copilot.rag.corpus import corpus_sha256
 
-from .answers import answer_question, annotate, summarize
+from .answers import answer_question, annotate, redact_spec_text, summarize
 from .dataset import DEFAULT_CORPUS, dataset_hash, load_questions, load_scenarios
 from .metrics import question_recall, wilson_interval
 from .retrieval import (MODES, LocalCorpusMissing, candidate_count, corpus_paths,
@@ -42,7 +42,7 @@ def run_retrieval(args) -> int:
         print(exc, file=sys.stderr)
         return 2
     questions = load_questions(Path(args.questions), args.split)
-    retriever = eval_retriever(args.mode, paths, args.device)
+    retriever = eval_retriever(args.mode, paths, args.device, args.chunk_tokens)
     chunks = retriever.chunks
     results = {question.id: retriever.search(question.question, question.filters, 5,
                                              mode=args.mode)
@@ -120,14 +120,14 @@ def run_answers(args) -> int:
         print(exc, file=sys.stderr)
         return 2
     questions = load_questions(Path(args.questions), args.split)
-    retriever = eval_retriever(mode, paths, args.device)
+    retriever = eval_retriever(mode, paths, args.device, args.chunk_tokens)
     records = [answer_question(question, retriever, mode=mode) for question in questions]
     annotations = []
     for question, record in zip(questions, records):
         annotations.extend(annotate(question, record))
     summary = summarize(questions, records, annotations)
     output = {'mode': mode, 'split': args.split, 'summary': summary,
-              'records': records,
+              'records': [redact_spec_text(record) for record in records],
               'config': {'mode': mode, 'k': 5, 'retriever': 'production Retriever, extractive',
                          'index_suffix': retriever.index_suffix, 'llm': 'none'},
               'corpus_sha256': corpus_sha256(retriever.chunks),
@@ -204,6 +204,8 @@ def _common(parser) -> None:
     # DIR/chunks.jsonl (committed notes) + DIR/local/standard_chunks.jsonl (local only).
     parser.add_argument('--corpus-dir', default=str(DEFAULT_CORPUS.parent))
     parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
+    # Overrides retrieval_config.json so the 125/250/500 ablation reads each index.
+    parser.add_argument('--chunk-tokens', type=int, default=None)
 
 
 def _metadata(dataset_path: Path, corpus_path: Path = DEFAULT_CORPUS) -> dict:
