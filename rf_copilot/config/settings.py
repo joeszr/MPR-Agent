@@ -1,10 +1,13 @@
 """Environment-backed service configuration."""
 
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
+ROOT = Path(__file__).resolve().parents[2]
 
 # Request fields the client always sets itself; LLM_EXTRA_BODY may not override them.
 _CLIENT_OWNED_FIELDS = frozenset({'model', 'messages', 'tools', 'stream'})
@@ -29,6 +32,12 @@ class Settings(BaseSettings):
     reconcile_interval_s: int = Field(default=15, gt=0)
     running_grace_s: int = Field(default=150, gt=0)
     result_ttl_s: int = Field(default=86400, gt=0)
+
+    # Retrieval: Qdrant holds versioned collections; weights live in the project model folder
+    # (compose mounts it read-only at /app/models). Queries run on CPU inside the container.
+    qdrant_url: str = 'http://127.0.0.1:6333'
+    models_dir: Path = ROOT / 'models'
+    retrieval_device: Literal['cpu', 'cuda'] = 'cpu'
 
     # Bounded agent: budgets are per-session counts; the lease admits one request at a time.
     agent_max_tools: int = Field(default=6, gt=0)

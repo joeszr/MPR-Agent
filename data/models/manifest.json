@@ -3,13 +3,29 @@
   "models": [
     {
       "repo": "BAAI/bge-m3",
-      "revision": "",
-      "files": ["config.json", "tokenizer.json", "sentencepiece.bpe.model", "pytorch_model.bin"]
+      "revision": "3c06a359c08b8c49f1cab07e3eac8f846eb3a038",
+      "files": [
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "sentencepiece.bpe.model",
+        "colbert_linear.pt",
+        "sparse_linear.pt"
+      ]
     },
     {
       "repo": "BAAI/bge-reranker-v2-m3",
-      "revision": "",
-      "files": ["config.json", "tokenizer.json", "sentencepiece.bpe.model", "pytorch_model.bin"]
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "files": [
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "sentencepiece.bpe.model"
+      ]
     }
   ]
 }
