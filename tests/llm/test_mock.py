@@ -220,3 +220,15 @@ def test_extra_body_cannot_set_client_owned_fields(monkeypatch):
     monkeypatch.setenv('LLM_EXTRA_BODY', '{"tools": []}')
     with pytest.raises(ValueError, match='must not set tools'):
         Settings()
+
+
+def test_last_job_id_without_a_prior_job_is_a_script_error(script_payload):
+    llm = MockLLM(MockScript.model_validate(script_payload))
+    history = _question('帮我提交一个仿真')
+    first = llm.complete(history, [])
+    history = history + [
+        Message(role='assistant', content=first.text, tool_calls=first.tool_calls),
+        Message(role='tool', content='{"error": "invalid_arguments"}',
+                tool_call_id=first.tool_calls[0].id)]
+    with pytest.raises(ValueError, match='last_job_id'):
+        llm.complete(history, [])

@@ -1,8 +1,11 @@
 """Redis list queue shared by the API and workers."""
 
+import logging
 from uuid import UUID
 
 from redis import Redis
+
+logger = logging.getLogger(__name__)
 
 
 class RedisJobQueue:
@@ -26,6 +29,8 @@ class RedisJobQueue:
         try:
             return UUID(value.decode() if isinstance(value, bytes) else value)
         except (ValueError, AttributeError):
+            # A non-UUID message would be recovered and re-reserved forever; drop it loudly.
+            logger.error('dropping malformed queue message %r', value)
             self._redis.lrem(self._processing, 1, value)
             return None
 

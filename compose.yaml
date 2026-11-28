@@ -10,7 +10,7 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/0
     QDRANT_URL: http://qdrant:6333
     MODELS_DIR: /app/models
-    RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid}
+    RETRIEVAL_MODE: ${RETRIEVAL_MODE:-bm25}
     RETRIEVAL_DEVICE: cpu
     HF_HUB_OFFLINE: "1"
     TRANSFORMERS_OFFLINE: "1"

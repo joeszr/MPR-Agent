@@ -96,11 +96,11 @@ $env:RF_API_URL = "http://127.0.0.1:8000"
 
 ### 模型与检索索引
 
-检索默认是 **hybrid**（BM25 + BGE-M3 稠密，RRF 融合）。缺什么就自动退回 BM25，并在
-`/v1/meta` 的 `retrieval.warnings` 和每次检索结果里写明原因（`models_missing`、
-`qdrant_unreachable`、`index_missing`），不会报 500。干净 clone 就是这个状态。
+检索默认是 **bm25**，不需要模型和索引，干净 clone 直接可用。`RETRIEVAL_MODE=hybrid`
+（BM25 + BGE-M3 稠密，RRF 融合）要求模型、Qdrant 和当前版本的完整索引都在；缺任何一样
+API 启动就报错退出，查询时 Qdrant 出错也直接报错，不会悄悄退回 BM25。
 
-启用稠密检索：
+启用稠密检索（在 `.env` 里设 `RETRIEVAL_MODE=hybrid`）：
 
 ```bash
 # 1) 下载固定 revision 的 BGE-M3 与重排模型到 models/（约 4.6 GB，逐文件校验哈希）
@@ -113,7 +113,7 @@ python -m rf_copilot.rag.ingest --device cuda --chunk-tokens 250
 docker compose up -d --wait
 ```
 
-语料或模型变了就要重新跑第 2 步：旧集合不会被读，`/v1/meta` 会显示 `index_missing`。
+语料或模型变了就要重新跑第 2 步：旧集合不会被读，API 启动时报 `IndexUnavailable` 并给出要跑的命令。
 `RETRIEVAL_MODE=rerank` 打开交叉编码器重排，但容器 CPU 上 p95 约 4.6 秒，默认不开。
 规范原文和规范块只在本地，见 [data-card](docs/project/data-card.md) 第 1.1 节。
 

@@ -21,8 +21,5 @@ def meta(request: Request) -> dict[str, object]:
         agent = getattr(request.app.state, 'agent', None)
         ledger = getattr(getattr(agent, 'llm', None), 'ledger', None)
         if ledger is not None:
-            try:
-                payload['month_cost'] = round(ledger.month_cost(), 6)
-            except Exception:  # meta must stay up even if the ledger query fails
-                payload['month_cost'] = None
+            payload['month_cost'] = round(ledger.month_cost(), 6)
     return payload

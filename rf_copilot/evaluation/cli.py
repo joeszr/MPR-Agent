@@ -47,12 +47,6 @@ def run_retrieval(args) -> int:
     results = {question.id: retriever.search(question.question, question.filters, 5,
                                              mode=args.mode)
                for question in questions}
-    degraded = sorted({r.mode for r in results.values()} - {args.mode})
-    if degraded:
-        warnings = sorted({w for r in results.values() for w in r.warnings})
-        print(f'requested {args.mode} but ran {degraded}; warnings {warnings}',
-              file=sys.stderr)
-        return 3
     answerable = [question for question in questions if question.category == 'answerable']
     hits = {qid: [h.chunk for h in result.hits] for qid, result in results.items()}
     recalls = {question.id: question_recall(question, hits[question.id], 5)
@@ -112,8 +106,7 @@ def run_retrieval(args) -> int:
 
 
 def run_answers(args) -> int:
-    config = _retrieval_config(Path(args.config)) if args.mode is None else {}
-    mode = args.mode or config.get('mode', 'hybrid')
+    mode = args.mode or _retrieval_config(Path(args.config))['mode']
     try:
         paths = corpus_paths(Path(args.corpus_dir))
     except LocalCorpusMissing as exc:
@@ -214,16 +207,13 @@ def _metadata(dataset_path: Path, corpus_path: Path = DEFAULT_CORPUS) -> dict:
 
 
 def _git_sha() -> str:
-    try:
-        result = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
-                                capture_output=True, text=True, check=True)
-        return result.stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return 'unknown'
+    result = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
+                            capture_output=True, text=True, check=True)
+    return result.stdout.strip()
 
 
 def _retrieval_config(path: Path) -> dict:
-    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
 def _write_json(path: Path, payload: dict) -> None:

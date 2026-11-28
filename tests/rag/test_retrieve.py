@@ -113,7 +113,7 @@ class SemanticEmbedder(HashEmbedder):
 def _hybrid(chunks=AB, *, embedder=None, store=None, reranker=None, config=None, cache=None,
             glossary=GLOSSARY, index_store=None):
     embedder = embedder or HashEmbedder(64)
-    reranker = reranker if reranker is not None else KeywordReranker()
+    reranker = None if reranker is False else (reranker or KeywordReranker())
     version = index_version_for(chunks, embedder, reranker, chunk_tokens=250)
     store = store if store is not None else InMemoryVectorStore()
     build_index(chunks, version, embedder, index_store or store)
@@ -167,9 +167,6 @@ def retriever_with_threshold():
     return _threshold(lambda suffix: suffix)
 
 
-@pytest.fixture
-def retriever_threshold_other_suffix():
-    return _threshold(lambda suffix: 'other-index')
 
 
 # --- behaviour ----------------------------------------------------------------------------
@@ -252,37 +249,33 @@ def test_unexpanded_zh_query_still_recalls_via_dense(retriever_ab_semantic):
     assert r.hits and r.hits[0].chunk.id == 'a-mpr'
 
 
-def test_dense_failure_degrades_to_bm25(retriever_broken_store):
-    r = retriever_broken_store.search('ACLR', RetrievalFilter(version='A'))
-    assert r.mode == 'bm25' and 'dense_unavailable' in r.warnings and r.hits
+def test_dense_failure_raises(retriever_broken_store):
+    with pytest.raises(ConnectionError):
+        retriever_broken_store.search('ACLR', RetrievalFilter(version='A'))
 
 
-def test_missing_models_degrade_without_error():
-    r = Retriever(AB, GLOSSARY, RetrievalConfig(mode='rerank')).search(
-        'ACLR', RetrievalFilter(version='A'))
-    assert r.mode == 'bm25' and 'dense_unavailable' in r.warnings and r.hits
+def test_dense_mode_without_index_is_rejected_at_construction():
+    with pytest.raises(ValueError, match='embedder'):
+        Retriever(AB, GLOSSARY, RetrievalConfig(mode='hybrid'))
 
 
-def test_reranker_failure_keeps_hybrid_order():
+def test_dense_mode_requested_from_bm25_retriever_is_rejected():
+    with pytest.raises(ValueError, match='embedder'):
+        Retriever(NOTES).search('ACLR', mode='hybrid')
+
+
+def test_rerank_without_reranker_is_rejected():
+    with pytest.raises(ValueError, match='reranker'):
+        _hybrid(reranker=False, config=RetrievalConfig(mode='rerank'))
+
+
+def test_reranker_failure_raises():
     class Failing(KeywordReranker):
         def score(self, query, texts):
             raise RuntimeError('oom')
 
-    r = _hybrid(reranker=Failing()).search('ACLR', RetrievalFilter(version='A'))
-    assert r.mode == 'hybrid' and 'rerank_unavailable' in r.warnings and r.hits
-
-
-def test_degraded_results_are_not_cached():
-    cache = DictCache()
-    retriever = _hybrid(store=BrokenStore(), index_store=InMemoryVectorStore(), cache=cache)
-    retriever.search('ACLR', RetrievalFilter(version='A'))
-    assert cache.data == {}
-
-
-def test_startup_warnings_are_reported_on_every_result():
-    retriever = Retriever(NOTES, startup_warnings=['models_missing'])
-    assert retriever.startup_warnings == ['models_missing']
-    assert 'models_missing' in retriever.search('ACLR').warnings
+    with pytest.raises(RuntimeError, match='oom'):
+        _hybrid(reranker=Failing()).search('ACLR', RetrievalFilter(version='A'))
 
 
 def test_below_threshold_is_no_evidence(retriever_with_threshold):
@@ -295,9 +288,9 @@ def test_above_threshold_is_ok(retriever_with_threshold):
                                            RetrievalFilter(version='A')).status == 'ok'
 
 
-def test_threshold_ignored_for_other_index(retriever_threshold_other_suffix):
-    r = retriever_threshold_other_suffix.search('weather tomorrow', RetrievalFilter(version='A'))
-    assert 'threshold_uncalibrated' in r.warnings and r.status != 'no_evidence'
+def test_threshold_calibrated_on_another_index_is_rejected():
+    with pytest.raises(ValueError, match='recalibrate'):
+        _threshold(lambda suffix: 'other-index')
 
 
 def test_unknown_mode_rejected(retriever_ab):

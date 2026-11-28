@@ -34,7 +34,7 @@
 
 CI 的 `check_public_docs` 在 `data/raw/`（清单除外）或 `data/knowledge/local/` 下发现被跟踪的文件就失败。
 语料由 `rf_copilot.rag.corpus.load_corpus` 合并两份文件，本地文件不存在时跳过；
-**干净 clone 只有上面 7 条项目说明**，检索会说明自己处于降级状态。
+**干净 clone 只有上面 7 条项目说明**，`/v1/meta` 的 `retrieval.standard_chunks` 为 0。
 `verify_manifest` 校验本地原文与清单的哈希一致，原文被替换会报错。
 
 ## 2. 题集

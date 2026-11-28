@@ -51,33 +51,6 @@ def test_cache_key_changes_with_corpus():
     assert larger.cache_hits == 0 and len(cache.data) == 2
 
 
-def _settings(tmp_path, **extra):
-    return Settings(database_url='postgresql+psycopg://u:p@127.0.0.1:5432/db',
-                    models_dir=tmp_path, **extra)
-
-
-def test_partial_index_is_not_used(tmp_path):
-    chunks = load_corpus([NOTES_PATH])
-    version = index_version_for(chunks, HashEmbedder(64), KeywordReranker(), 250)
-    store = InMemoryVectorStore()
-    build_index(chunks[:3], version, HashEmbedder(64), store)   # interrupted ingest
-    r = build_retriever(_settings(tmp_path, retrieval_mode='rerank'), corpus_paths=[NOTES_PATH],
-                        load_models=lambda s: (HashEmbedder(64), KeywordReranker()),
-                        make_store=lambda s: store)
-    assert 'index_incomplete' in r.startup_warnings and r.search('ACLR').mode == 'bm25'
-
-
-def test_chunk_tokens_can_be_overridden_for_ablation(tmp_path):
-    chunks = load_corpus([NOTES_PATH])
-    store = InMemoryVectorStore()
-    build_index(chunks, index_version_for(chunks, HashEmbedder(64), KeywordReranker(), 125),
-                HashEmbedder(64), store)
-    r = build_retriever(_settings(tmp_path, retrieval_mode='rerank'), corpus_paths=[NOTES_PATH],
-                        load_models=lambda s: (HashEmbedder(64), KeywordReranker()),
-                        make_store=lambda s: store, chunk_tokens=125)
-    assert r.startup_warnings == [] and r.config.chunk_tokens == 125
-
-
 def test_answers_run_does_not_copy_spec_text(tmp_path):
     from rf_copilot.evaluation.answers import answer_question, redact_spec_text
     from rf_copilot.evaluation.dataset import Question

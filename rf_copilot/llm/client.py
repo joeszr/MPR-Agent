@@ -154,8 +154,9 @@ def _tool_calls(items: list[dict[str, Any]]) -> list[ToolCall]:
         raw = function.get('arguments')
         try:
             arguments = json.loads(raw) if isinstance(raw, str) and raw else raw
-        except json.JSONDecodeError:
-            arguments = None
+        except json.JSONDecodeError as exc:
+            raise LLMError(f'malformed tool arguments for {function.get("name")!r}: '
+                           f'{exc.msg}') from exc
         calls.append(ToolCall(
             id=str(item.get('id') or f'call_{index}'),
             name=str(function.get('name') or ''),

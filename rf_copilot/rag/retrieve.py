@@ -11,8 +11,9 @@ One request runs:
    versions on a threshold-like question; ``no_evidence`` when nothing matches or the top
    score is below the threshold calibrated for *this* index.
 
-Any missing or failing component degrades the request instead of failing it: the result
-says which mode actually ran and why (``warnings``).  Degraded results are not cached.
+A mode runs exactly as requested or fails: a dense mode without an embedder, vector store
+and index is rejected, and an encoder, Qdrant or reranker error propagates to the caller.
+Only the Redis cache is optional; a cache error recomputes the (correct) result.
 """
 
 import hashlib
@@ -42,7 +43,6 @@ Mode = Literal['dense', 'bm25', 'hybrid', 'rerank']
 CACHE_PREFIX = 'rf:retrieval:'
 CACHE_TTL_S = 3600
 _FILTER_FIELDS = ('document_id', 'version', 'band', 'power_class')
-_TRANSIENT = frozenset({'dense_unavailable', 'rerank_unavailable'})
 
 
 def tokenize(text: str) -> list[str]:
@@ -134,8 +134,7 @@ class Retriever:
 
     def __init__(self, chunks: Sequence[Chunk], glossary: Glossary | None = None,
                  config: RetrievalConfig | None = None, *, embedder=None, store=None,
-                 reranker=None, index_version: IndexVersion | None = None, cache=None,
-                 startup_warnings: Sequence[str] = ()):
+                 reranker=None, index_version: IndexVersion | None = None, cache=None):
         self._chunks = {c.id: c for c in chunks}
         self._order = [c.id for c in chunks]
         self._glossary = glossary or Glossary([])
@@ -144,10 +143,15 @@ class Retriever:
         self._embedder, self._store, self._reranker = embedder, store, reranker
         self.index_version = index_version
         self._cache = cache
-        self.startup_warnings = list(startup_warnings)
         self.cache_hits = 0
         self._bm25 = _BM25(chunks)
         self._corpus_sha256 = corpus_sha256(chunks)
+        self._check_components(self.config.mode)
+        if (self.config.score_threshold is not None
+                and self.config.threshold_index_suffix != self.index_suffix):
+            raise ValueError(
+                f'score_threshold was calibrated on index {self.config.threshold_index_suffix!r} '
+                f'but this index is {self.index_suffix!r}; recalibrate it on the dev split')
 
     @property
     def chunks(self) -> list[Chunk]:
@@ -162,21 +166,29 @@ class Retriever:
         requested = mode or self.config.mode
         if requested not in MODES:
             raise ValueError(f'unknown retrieval mode {requested!r}; expected one of {MODES}')
+        self._check_components(requested)
         key = self._cache_key(query, filters, limit, requested)
         cached = self._cache_get(key)
         if cached is not None:
             self.cache_hits += 1
             return cached
         result = self._search(query, filters, limit, requested)
-        if not _TRANSIENT.intersection(result.warnings):
-            self._cache_set(key, result)
+        self._cache_set(key, result)
         return result
+
+    def _check_components(self, mode: str) -> None:
+        if mode != 'bm25' and (self._embedder is None or self._store is None
+                               or self.index_version is None):
+            raise ValueError(f'{mode} retrieval needs an embedder, a vector store and an '
+                             'index_version; use mode bm25 or build the index')
+        if mode == 'rerank' and self._reranker is None:
+            raise ValueError('rerank retrieval needs a reranker')
 
     # --- pipeline ------------------------------------------------------------------------
 
     def _search(self, query: str, filters: RetrievalFilter | None, limit: int,
                 requested: str) -> RetrievalResult:
-        warnings = list(self.startup_warnings)
+        warnings: list[str] = []
         expanded = self._glossary.expand(query)
         candidates = [cid for cid in self._order if _matches(self._chunks[cid], filters)]
         if not candidates:
@@ -187,15 +199,7 @@ class Retriever:
         recall_k = self.config.recall_k
         lexical = (self._bm25.rank(expanded.text, candidates, recall_k)
                    if mode != 'dense' else [])
-        dense: list[tuple[str, float]] = []
-        if mode != 'bm25':
-            try:
-                dense = self._dense(query, candidates, recall_k)
-            except Exception as exc:  # noqa: BLE001 - any failure degrades to BM25
-                logger.warning('dense recall unavailable: %s', exc)
-                warnings.append('dense_unavailable')
-                mode = 'bm25'
-                lexical = self._bm25.rank(expanded.text, candidates, recall_k)
+        dense = self._dense(query, candidates, recall_k) if mode != 'bm25' else []
 
         if mode == 'bm25':
             ranked = lexical
@@ -205,11 +209,7 @@ class Retriever:
             ranked = rrf([[cid for cid, _ in lexical], [cid for cid, _ in dense]],
                          self.config.rrf_k)[:self.config.rerank_k]
             if mode == 'rerank':
-                reranked = self._rerank(query, ranked, warnings)
-                if reranked is None:
-                    mode = 'hybrid'
-                else:
-                    ranked = reranked
+                ranked = self._rerank(query, ranked)
 
         if not ranked:
             return RetrievalResult(status='no_evidence', reason='no_match',
@@ -220,9 +220,9 @@ class Retriever:
 
         threshold = self.config.score_threshold
         if threshold is not None:
-            calibrated = (self.config.threshold_index_suffix == self.index_suffix
-                          and mode == self.config.threshold_mode)
-            if not calibrated:
+            # The index suffix was checked at construction; another mode's scores are on a
+            # different scale, so the threshold does not apply to them (evaluation runs all four).
+            if mode != self.config.threshold_mode:
                 warnings.append('threshold_uncalibrated')
             elif hits[0].score < threshold:
                 return RetrievalResult(status='no_evidence', reason='below_threshold', **common)
@@ -238,8 +238,6 @@ class Retriever:
         return RetrievalResult(status='ok', **common)
 
     def _dense(self, query: str, candidates: list[str], limit: int) -> list[tuple[str, float]]:
-        if self._embedder is None or self._store is None or self.index_version is None:
-            raise LookupError('no embedder or vector index configured')
         vector = self._embedder.encode([query])[0]
         hits = self._store.search(self.index_version, vector, set(candidates), limit)
         allowed = set(candidates)
@@ -247,18 +245,9 @@ class Retriever:
             raise ValueError('vector store returned a chunk outside the candidate set')
         return hits
 
-    def _rerank(self, query: str, ranked: list[tuple[str, float]],
-                warnings: list[str]) -> list[tuple[str, float]] | None:
-        if self._reranker is None:
-            warnings.append('rerank_unavailable')
-            return None
+    def _rerank(self, query: str, ranked: list[tuple[str, float]]) -> list[tuple[str, float]]:
         texts = [self._chunks[cid].text for cid, _ in ranked]
-        try:
-            scores = self._reranker.score(query, texts)
-        except Exception as exc:  # noqa: BLE001 - keep the fused order
-            logger.warning('rerank unavailable: %s', exc)
-            warnings.append('rerank_unavailable')
-            return None
+        scores = self._reranker.score(query, texts)
         if len(scores) != len(ranked):
             raise ValueError(f'reranker returned {len(scores)} scores for {len(ranked)} '
                              'candidates; it may only reorder existing candidates')
@@ -282,7 +271,6 @@ class Retriever:
             'limit': limit, 'mode': mode, 'glossary': self._glossary.sha256,
             'index': self.index_suffix, 'corpus': self._corpus_sha256,
             'config': self.config.model_dump(),
-            'startup': self.startup_warnings,
         }
         canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True)
         return CACHE_PREFIX + hashlib.sha256(canonical.encode('utf-8')).hexdigest()

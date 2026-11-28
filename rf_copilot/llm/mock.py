@@ -143,19 +143,18 @@ class MockLLM:
 
 def _resolve(args: dict[str, Any], messages: list[Message]) -> dict[str, Any]:
     """Replace the `$last_job_id` placeholder with the id returned by the last tool call."""
+    if LAST_JOB_ID not in args.values():
+        return args
     job_id = _last_job_id(messages)
     return {key: job_id if value == LAST_JOB_ID else value for key, value in args.items()}
 
 
 def _last_job_id(messages: list[Message]) -> Any:
+    # Tool results are always JSON written by ToolRunner.
     for message in reversed(messages):
-        if message.role != 'tool':
-            continue
-        try:
+        if message.role == 'tool':
             payload = json.loads(message.content)
-        except (TypeError, ValueError):
-            continue
-        if isinstance(payload, dict) and payload.get('job_id'):
-            return payload['job_id']
-    logger.warning('mock script used %s but no tool result carried a job_id', LAST_JOB_ID)
-    return LAST_JOB_ID
+            if isinstance(payload, dict) and payload.get('job_id'):
+                return payload['job_id']
+    raise ValueError(f'mock script used {LAST_JOB_ID} but no earlier tool result carried '
+                     'a job_id')

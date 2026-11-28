@@ -62,13 +62,12 @@ def test_malformed_completion_raises():
         _ask(llm)
 
 
-def test_invalid_tool_argument_json_does_not_crash():
+def test_invalid_tool_argument_json_raises():
     body = {'choices': [{'message': {'content': None, 'tool_calls': [
         {'id': 'c1', 'function': {'name': 'search_knowledge', 'arguments': '{not json'}}]}}]}
     llm, _ = _client([httpx.Response(200, json=body)])
-    reply = _ask(llm)
-    assert reply.tool_calls[0].name == 'search_knowledge'
-    assert reply.tool_calls[0].arguments == {}
+    with pytest.raises(LLMError, match='tool arguments'):
+        _ask(llm)
 
 
 def test_request_carries_temperature_and_max_tokens():

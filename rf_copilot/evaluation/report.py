@@ -31,7 +31,8 @@ def build_report(runs: Path, out: Path, questions_path: Path,
     borrowed = {name: source for name, source in
                 (('benchmark.json', benchmark_from), ('drills.json', drills_from))
                 if source is not None and source != runs.name}
-    config = _load(questions_path.parent / 'retrieval_config.json') or {}
+    config = json.loads((questions_path.parent / 'retrieval_config.json')
+                        .read_text(encoding='utf-8'))
     lines = _header(frozen, retrieval, answers, agent, config, runs.name, borrowed)
     corpus = ROOT / 'data' / 'knowledge' / 'chunks.jsonl'
     corpus_size = (sum(1 for line in corpus.read_text(encoding='utf-8').splitlines()
@@ -65,12 +66,12 @@ def _header(frozen: dict, retrieval: dict, answers: dict, agent: dict,
         f'- 运行时间：{run}（Asia/Singapore）',
         f"- Python：{sys.version.split()[0]}；平台：{platform.platform()}；"
         f"CPU 核心：{os.cpu_count()}",
-        f"- git 提交：`{sample.get('git_sha', 'unknown')}`",
-        f"- 题集 SHA-256：`{frozen.get('questions_sha256', '')}`",
-        f"- 场景集 SHA-256：`{frozen.get('scenarios_sha256', '')}`",
-        f"- 语料 SHA-256：`{frozen.get('corpus_sha256', '')}`",
-        f"- 最终检索配置：`{config.get('mode', 'hybrid')}`，k={config.get('k', 5)}；"
-        f"选择依据：开发集 Recall@5 {config.get('dev_recall_at_5', {})}",
+        f"- git 提交：`{sample['git_sha']}`",
+        f"- 题集 SHA-256：`{frozen['questions_sha256']}`",
+        f"- 场景集 SHA-256：`{frozen['scenarios_sha256']}`",
+        f"- 语料 SHA-256：`{frozen['corpus_sha256']}`",
+        f"- 最终检索配置：`{config['mode']}`，k={config['k']}；"
+        f"选择依据：开发集 Recall@5 {config['dev_recall_at_5']}",
         '',
         '可重放命令：',
         '',
