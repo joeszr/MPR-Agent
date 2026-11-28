@@ -29,6 +29,11 @@ agent = [
     "langgraph==1.2.20",
     "langgraph-checkpoint-postgres==3.2.0",
 ]
+rag = [
+    "python-docx>=1,<2",
+    "FlagEmbedding",
+    "qdrant-client>=1.12,<2",
+]
 
 [tool.setuptools]
 # 根目录的三个模块
