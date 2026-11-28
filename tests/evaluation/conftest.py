@@ -65,3 +65,21 @@ def corpus_file(tmp_path):
             encoding='utf-8')
         return path
     return write
+
+
+@pytest.fixture
+def corpus_dir(tmp_path):
+    """DIR/chunks.jsonl with the given note ids plus one local spec chunk."""
+    def write(ids: list[str]) -> Path:
+        root = tmp_path / 'knowledge'
+        (root / 'local').mkdir(parents=True, exist_ok=True)
+        (root / 'chunks.jsonl').write_text('\n'.join(
+            json.dumps({'id': item, 'text': f'ACLR text for {item}', 'document_id': 'doc',
+                        'version': 'v1', 'kind': 'project_note'}) for item in ids) + '\n',
+            encoding='utf-8')
+        (root / 'local' / 'standard_chunks.jsonl').write_text(json.dumps({
+            'id': 'ts-1', 'text': 'NR ACLR 30 dB', 'document_id': 'ts38101-1',
+            'version': '17.10.0', 'kind': 'standard', 'clause': '6.5.2.4.1',
+            'source_url': 'https://example.invalid'}) + '\n', encoding='utf-8')
+        return root
+    return write

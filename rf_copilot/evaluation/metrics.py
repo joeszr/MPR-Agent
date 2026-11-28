@@ -81,3 +81,38 @@ def percentile(values: list[float], fraction: float) -> float | None:
     ordered = sorted(values)
     rank = max(0, math.ceil(fraction * len(ordered)) - 1)
     return ordered[rank]
+
+
+def ref_hit(ref: str, chunk) -> bool:
+    from .dataset import ref_matches
+    return ref_matches(ref, chunk)
+
+
+def question_recall(question, hits: list, k: int = 5) -> float:
+    """Share of the question's gold references found in the top-k chunks.
+
+    Clause references (``gold_refs``) count once each, however many chunks of that clause
+    were retrieved; legacy questions fall back to chunk ids.
+    """
+    top = hits[:k]
+    if question.gold_refs:
+        found = sum(1 for ref in question.gold_refs if any(ref_hit(ref, c) for c in top))
+        return found / len(question.gold_refs)
+    expected = set(question.gold_chunk_ids)
+    if not expected:
+        return 0.0
+    return len({c.id for c in top} & expected) / len(expected)
+
+
+def calibrate_threshold(scores_answerable: list[float], scores_no_answer: list[float]) -> float:
+    """Cut point (score >= t means "answer") with the best balanced accuracy; ties → larger t."""
+    if not scores_answerable or not scores_no_answer:
+        raise ValueError('calibration needs scores for both answerable and no-answer questions')
+    best, best_score = None, -1.0
+    for threshold in sorted(set(scores_answerable) | set(scores_no_answer)):
+        tpr = sum(s >= threshold for s in scores_answerable) / len(scores_answerable)
+        tnr = sum(s < threshold for s in scores_no_answer) / len(scores_no_answer)
+        balanced = (tpr + tnr) / 2
+        if balanced >= best_score:
+            best, best_score = threshold, balanced
+    return best

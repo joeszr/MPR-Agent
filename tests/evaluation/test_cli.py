@@ -7,28 +7,31 @@ from rf_copilot.evaluation.dataset import freeze
 from rf_copilot.evaluation.report import FROZEN_WARNING, build_report
 
 
-def test_cli_writes_numerators(tmp_path, write_questions, split_questions, corpus_file):
+def test_cli_writes_numerators(tmp_path, write_questions, split_questions, corpus_dir):
     questions = write_questions(split_questions('test'))
-    corpus = corpus_file(['pn-aclr'])
+    corpus = corpus_dir(['pn-aclr'])
     out = tmp_path / 'retrieval.json'
     code = main(['retrieval', '--mode', 'bm25', '--split', 'test',
-                 '--questions', str(questions), '--corpus', str(corpus),
+                 '--questions', str(questions), '--corpus-dir', str(corpus),
                  '--out', str(out)])
     assert code == 0
     data = json.loads(out.read_text(encoding='utf-8'))
-    for key in ('numerator', 'denominator', 'config', 'git_sha', 'dataset_hash'):
+    for key in ('numerator', 'denominator', 'config', 'git_sha', 'dataset_hash',
+                'random_baseline', 'clarify', 'refusal', 'corpus_sha256'):
         assert key in data
-    assert data['denominator'] == 18
+    assert data['denominator'] == 18 and data['recall'] == 1.0
+    assert data['random_baseline'] == 1.0  # 5 picks out of 2 candidates
+    assert data['corpus']['chunks'] == 2
 
 
 def test_cli_answers_writes_annotations(tmp_path, write_questions, split_questions,
-                                        corpus_file):
+                                        corpus_dir):
     questions = write_questions(split_questions('test'))
-    corpus = corpus_file(['pn-aclr'])
+    corpus = corpus_dir(['pn-aclr'])
     out = tmp_path / 'answers.json'
     annotations = tmp_path / 'annotations.jsonl'
     code = main(['answers', '--split', 'test', '--questions', str(questions),
-                 '--corpus', str(corpus), '--out', str(out),
+                 '--corpus-dir', str(corpus), '--out', str(out),
                  '--annotations-out', str(annotations), '--mode', 'bm25'])
     assert code == 0
     data = json.loads(out.read_text(encoding='utf-8'))

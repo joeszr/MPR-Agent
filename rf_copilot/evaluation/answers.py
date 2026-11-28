@@ -13,29 +13,28 @@ from typing import Any
 from rf_copilot.rag.answer import Citation
 from rf_copilot.rag.schemas import Chunk
 
-from .retrieval import BaselineRetriever
 
 
-def answer_question(question, retriever: BaselineRetriever, chunks: dict[str, Chunk],
-                    limit: int = 5) -> dict[str, Any]:
+def answer_question(question, retriever, limit: int = 5, mode: str | None = None
+                    ) -> dict[str, Any]:
     started = time.perf_counter()
-    ranked = retriever.ranked(question.question, question.filters, limit)
-    hits = [chunks[chunk_id] for chunk_id, _ in ranked if chunk_id in chunks]
+    result = retriever.search(question.question, question.filters, limit, mode=mode)
     latency_ms = round((time.perf_counter() - started) * 1000, 3)
-    if not hits:
-        return {'question_id': question.id, 'category': question.category,
-                'lang': question.lang, 'status': 'no_evidence',
-                'text': '没有找到可引用的证据。', 'citations': [],
-                'retrieved_chunk_ids': [], 'latency_ms': latency_ms}
+    hits = [hit.chunk for hit in result.hits]
+    base = {'question_id': question.id, 'category': question.category, 'lang': question.lang,
+            'latency_ms': latency_ms, 'retrieval_mode': result.mode}
+    if result.status == 'clarify':
+        return {**base, 'status': 'clarify', 'text': f'需要先确认条件：{result.reason}',
+                'citations': [], 'retrieved_chunk_ids': [chunk.id for chunk in hits]}
+    if result.status != 'ok' or not hits:
+        return {**base, 'status': 'no_evidence', 'text': '没有找到可引用的证据。',
+                'citations': [], 'retrieved_chunk_ids': []}
     top = hits[:2]
-    text = '根据检索到的项目说明：' + '；'.join(
-        f'[{chunk.id}] {chunk.text}' for chunk in top)
+    text = '根据检索到的资料：' + '；'.join(f'[{chunk.id}] {chunk.text}' for chunk in top)
     citations = [_citation(chunk) for chunk in hits]
-    return {'question_id': question.id, 'category': question.category,
-            'lang': question.lang, 'status': 'ok', 'text': text,
+    return {**base, 'status': 'ok', 'text': text,
             'citations': [citation.model_dump(mode='json') for citation in citations],
-            'retrieved_chunk_ids': [chunk.id for chunk in hits],
-            'latency_ms': latency_ms}
+            'retrieved_chunk_ids': [chunk.id for chunk in hits]}
 
 
 def annotate(question, record: dict[str, Any]) -> list[dict[str, Any]]:

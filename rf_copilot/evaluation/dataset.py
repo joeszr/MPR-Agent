@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import re
+from collections.abc import Sequence
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Literal
@@ -9,7 +11,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from rf_copilot.agent.schemas import AgentStatus
-from rf_copilot.rag.schemas import RetrievalFilter
+from rf_copilot.rag.corpus import load_corpus
+from rf_copilot.rag.schemas import Chunk, RetrievalFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CORPUS = ROOT / 'data' / 'knowledge' / 'chunks.jsonl'
@@ -19,6 +22,9 @@ Split = Literal['dev', 'test']
 Behavior = Literal['answer', 'clarify', 'refuse']
 ScenarioKind = Literal['qa', 'simulation', 'compare', 'invalid', 'evidence', 'fault',
                        'injection']
+
+_GOLD_REF = re.compile(r'^[^#\s]+#\d+(?:\.\d+)*$')
+NEAR_DUPLICATE_JACCARD = 0.6
 
 EXPECTED_CATEGORIES = {'answerable': 18, 'conditional': 6, 'no_answer': 6}
 EXPECTED_ANSWERABLE_LANGS = {'zh': 9, 'en': 9}
@@ -36,7 +42,10 @@ class Question(BaseModel):
     lang: Literal['zh', 'en']
     question: str = Field(min_length=1)
     filters: RetrievalFilter | None = None
+    # Old questions name chunk ids; new ones name clauses ("ts38101-1#6.5.2.4"), which
+    # survive re-chunking and are what a person can check against the spec.
     gold_chunk_ids: list[str] = Field(default_factory=list)
+    gold_refs: list[str] = Field(default_factory=list)
     expected_behavior: Behavior
     required_facts: list[str] = Field(default_factory=list)
 
@@ -46,8 +55,13 @@ class Question(BaseModel):
         if self.expected_behavior != expected[self.category]:
             raise ValueError(f'{self.id}: expected_behavior must be '
                              f'{expected[self.category]!r} for {self.category}')
-        if self.category == 'answerable' and not self.gold_chunk_ids:
-            raise ValueError(f'{self.id}: answerable questions require gold_chunk_ids')
+        if self.category == 'answerable' and not (self.gold_chunk_ids or self.gold_refs):
+            raise ValueError(f'{self.id}: answerable questions require gold_refs '
+                             '(or legacy gold_chunk_ids)')
+        for ref in self.gold_refs:
+            if not _GOLD_REF.match(ref):
+                raise ValueError(f'{self.id}: gold_ref {ref!r} must look like '
+                                 '"<document_id>#<clause>"')
         return self
 
 
@@ -78,9 +92,10 @@ def dataset_hash(path: Path) -> str:
 
 
 def validate_dataset(questions_path: Path, scenarios_path: Path | None = None,
-                     corpus_path: Path | None = None) -> None:
+                     corpus_path: Path | Sequence[Path] | None = None) -> None:
     questions = _read_jsonl(questions_path, Question)
     _check_template_isolation(questions)
+    _check_near_duplicates(questions)
     _check_counts(questions)
     _check_gold(questions, corpus_path or DEFAULT_CORPUS)
     if scenarios_path is not None:
@@ -138,14 +153,45 @@ def _check_counts(questions: list[Question]) -> None:
                                  f'questions, expected {expected}')
 
 
-def _check_gold(questions: list[Question], corpus_path: Path) -> None:
-    if not corpus_path.exists():
-        raise ValueError(f'corpus not found: {corpus_path}')
-    known = {chunk['id'] for chunk in _read_index(corpus_path)}
+def _check_gold(questions: list[Question], corpus_path: Path | Sequence[Path]) -> None:
+    paths = [corpus_path] if isinstance(corpus_path, Path) else list(corpus_path)
+    if not any(path.exists() for path in paths):
+        raise ValueError(f'corpus not found: {paths}')
+    chunks = load_corpus(paths)
+    known = {chunk.id for chunk in chunks}
     for question in questions:
         missing = [chunk_id for chunk_id in question.gold_chunk_ids if chunk_id not in known]
         if missing:
             raise ValueError(f'{question.id}: unknown gold_chunk_ids {missing}')
+        unmatched = [ref for ref in question.gold_refs
+                     if not any(ref_matches(ref, chunk) for chunk in chunks)]
+        if unmatched:
+            raise ValueError(f'{question.id}: gold_refs {unmatched} match no chunk')
+
+
+def ref_matches(ref: str, chunk: Chunk) -> bool:
+    """``doc#6.5.2.4`` matches clause 6.5.2.4 and its subclauses (6.5.2.4.1), not 6.5.2.40."""
+    document_id, _, clause = ref.partition('#')
+    if chunk.document_id != document_id or not chunk.clause:
+        return False
+    return chunk.clause == clause or chunk.clause.startswith(clause + '.')
+
+
+def _bigrams(text: str) -> set[str]:
+    normalised = re.sub(r'[\W_]+', '', text.casefold())
+    return {normalised[i:i + 2] for i in range(len(normalised) - 1)}
+
+
+def _check_near_duplicates(questions: list[Question]) -> None:
+    """Template groups only isolate what the author labelled; this compares the text."""
+    dev = [(q, _bigrams(q.question)) for q in questions if q.split == 'dev']
+    test = [(q, _bigrams(q.question)) for q in questions if q.split == 'test']
+    for left, left_grams in dev:
+        for right, right_grams in test:
+            union = left_grams | right_grams
+            if union and len(left_grams & right_grams) / len(union) >= NEAR_DUPLICATE_JACCARD:
+                raise ValueError(f'near-duplicate questions across splits: {left.id} '
+                                 f'({left.question!r}) and {right.id} ({right.question!r})')
 
 
 def _read_index(path: Path) -> list[dict[str, Any]]:
