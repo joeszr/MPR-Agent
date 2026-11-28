@@ -63,6 +63,7 @@ sequenceDiagram
 | 数值一致 | 模型会编造带单位的数字 | 回答里带单位的数值必须能在工具结果、检索原文或用户问题里找到，否则替换成「见上表」并记 flag | 合法但三处都没有出现的数字也会被替换 | `tests/agent/test_report.py::test_numbers_must_come_from_tools`、`test_numbers_in_retrieved_text_and_question_are_supported`、`test_clause_numbers_are_not_extracted` |
 | 注入防御 | 检索文本可能包含指令 | 检索结果只当数据；工具白名单与参数校验在服务端 | 无法利用文档里的"更好建议" | `tests/agent/test_workflow.py::test_injected_doc_cannot_call_unlisted_tool` |
 | 检索融合 | 小语料上向量检索不稳定 | 应用层混合（BM25 + 稠密），而不是依赖向量库原生融合 | 融合权重和候选集要自己维护 | 评测报告「检索消融」：hybrid 0.889（16.00/18） |
+| 模型费用 | live 模式下调用量和花费不受控 | 每次调用先在 advisory lock 下按最坏情况预留费用，超过月度预算就拒绝；调用后按服务商返回的 usage 结算，缺 usage 时保留估算 | 估算偏保守，预算会比实际花费更早用完 | `tests/llm/test_usage.py::test_call_is_refused_before_reaching_the_model_when_budget_is_spent`、`test_concurrent_reservations_never_overshoot_the_budget` |
 | 演示模式 | 现场没有 API key 也要能演示 | 脚本化 LLM，替换的只有"决策"这一步 | 回答质量不代表真实模型 | `tests/llm/test_mock.py::test_mock_mode_needs_no_llm_config`、`tests/agent/test_mock_mode.py::test_mock_answer_is_built_from_real_retrieval` |
 | 演示界面 | 前端容易绕过 API 直接读库 | 只允许 HTTP 调用，源码禁止 import 后端 | 界面能展示的信息受 API 限制 | `tests/delivery/test_demo_static.py::test_demo_uses_http_only` |
 | 部署 | 手动起五个服务不可复现 | 一个 compose 文件，migrate 一次性服务，健康检查串起依赖 | 需要 Docker + WSL 2 | `tests/delivery/test_smoke.py::test_smoke`（重启 api 后同一 job 仍可查） |

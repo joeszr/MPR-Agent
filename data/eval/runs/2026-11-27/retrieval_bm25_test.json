@@ -1,0 +1,282 @@
+{
+  "mode": "bm25",
+  "split": "test",
+  "numerator": 16.0,
+  "denominator": 18,
+  "recall": 0.888889,
+  "wilson": [
+    0.6719975513339578,
+    0.9689811315464172
+  ],
+  "wilson_basis": "macro recall rounded to a binomial count",
+  "per_language": {
+    "zh": {
+      "recall": 1.0,
+      "n": 9
+    },
+    "en": {
+      "recall": 0.777778,
+      "n": 9
+    }
+  },
+  "per_question": [
+    {
+      "id": "test-a01",
+      "lang": "zh",
+      "gold": [
+        "pn-cp-thresholds"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-output-power",
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a02",
+      "lang": "zh",
+      "gold": [
+        "pn-aclr"
+      ],
+      "predicted": [
+        "pn-aclr",
+        "pn-cp-thresholds",
+        "pn-sem-ibe",
+        "pn-audit",
+        "pn-dft-thresholds"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a03",
+      "lang": "zh",
+      "gold": [
+        "pn-audit",
+        "pn-output-power"
+      ],
+      "predicted": [
+        "pn-output-power",
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-sem-ibe",
+        "pn-cp-thresholds"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a04",
+      "lang": "zh",
+      "gold": [
+        "pn-dft-thresholds"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-output-power",
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a05",
+      "lang": "zh",
+      "gold": [
+        "pn-profile"
+      ],
+      "predicted": [
+        "pn-profile",
+        "pn-output-power",
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a06",
+      "lang": "zh",
+      "gold": [
+        "pn-audit"
+      ],
+      "predicted": [
+        "pn-audit",
+        "pn-output-power",
+        "pn-dft-thresholds",
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a07",
+      "lang": "zh",
+      "gold": [
+        "pn-sem-ibe"
+      ],
+      "predicted": [
+        "pn-dft-thresholds",
+        "pn-cp-thresholds",
+        "pn-sem-ibe",
+        "pn-output-power",
+        "pn-aclr"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a08",
+      "lang": "zh",
+      "gold": [
+        "pn-sem-ibe"
+      ],
+      "predicted": [
+        "pn-sem-ibe",
+        "pn-audit",
+        "pn-dft-thresholds",
+        "pn-cp-thresholds",
+        "pn-output-power"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a09",
+      "lang": "zh",
+      "gold": [
+        "pn-aclr"
+      ],
+      "predicted": [
+        "pn-aclr",
+        "pn-output-power",
+        "pn-cp-thresholds",
+        "pn-sem-ibe",
+        "pn-profile"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a10",
+      "lang": "en",
+      "gold": [
+        "pn-cp-thresholds"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a11",
+      "lang": "en",
+      "gold": [
+        "pn-aclr"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-aclr"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a12",
+      "lang": "en",
+      "gold": [
+        "pn-aclr"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-aclr"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a13",
+      "lang": "en",
+      "gold": [
+        "pn-cp-thresholds"
+      ],
+      "predicted": [
+        "pn-cp-thresholds",
+        "pn-dft-thresholds",
+        "pn-sem-ibe",
+        "pn-audit"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a14",
+      "lang": "en",
+      "gold": [
+        "pn-dft-thresholds"
+      ],
+      "predicted": [
+        "pn-dft-thresholds",
+        "pn-audit",
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a15",
+      "lang": "en",
+      "gold": [
+        "pn-output-power"
+      ],
+      "predicted": [],
+      "recall": 0.0
+    },
+    {
+      "id": "test-a16",
+      "lang": "en",
+      "gold": [
+        "pn-audit"
+      ],
+      "predicted": [
+        "pn-output-power",
+        "pn-audit",
+        "pn-cp-thresholds"
+      ],
+      "recall": 1.0
+    },
+    {
+      "id": "test-a17",
+      "lang": "en",
+      "gold": [
+        "pn-profile"
+      ],
+      "predicted": [],
+      "recall": 0.0
+    },
+    {
+      "id": "test-a18",
+      "lang": "en",
+      "gold": [
+        "pn-sem-ibe"
+      ],
+      "predicted": [
+        "pn-sem-ibe"
+      ],
+      "recall": 1.0
+    }
+  ],
+  "config": {
+    "mode": "bm25",
+    "k": 5,
+    "retriever": "deterministic baseline"
+  },
+  "corpus": {
+    "chunks": 7,
+    "documents": 2,
+    "versions": [
+      "project-v1"
+    ],
+    "kinds": {
+      "project_note": 7
+    }
+  },
+  "git_sha": "cce82841bdea8a7405ad5b13b5e78128408bb0ba",
+  "dataset_hash": "0feed998f5afa27db977ee7d9a8ceb000e57d29ab3d89ba1405b43074861ab21",
+  "corpus_hash": "c2899d66f517c92473ae83a31a7a5e4ef540dbfd7be19f21d2f64eec72907553"
+}

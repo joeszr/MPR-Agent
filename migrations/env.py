@@ -9,6 +9,7 @@ from rf_copilot.agent import models as agent_models  # noqa: F401  (register age
 from rf_copilot.config.settings import Settings
 from rf_copilot.db.base import Base
 from rf_copilot.jobs import models as job_models  # noqa: F401  (register the jobs table)
+from rf_copilot.llm import usage as llm_usage  # noqa: F401  (register the usage ledger)
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get('configure_logger', True):

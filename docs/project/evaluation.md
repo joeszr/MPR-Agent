@@ -4,27 +4,29 @@
 
 ## 环境与数据
 
-- 运行时间：2026-11-06（Asia/Singapore）
+- 运行时间：2026-11-27（Asia/Singapore）
 - Python：3.12.10；平台：Windows-11-10.0.26200-SP0；CPU 核心：20
-- git 提交：`1e0d70a6953ed43d447b507fefb8548f40b396a6`
-- 题集 SHA-256：`2891e5fad74401a059a28415b7b27e3cfc467d07940e86b0d1d00b7ab81e879a`
-- 场景集 SHA-256：`92d7066fa751d30ba92bac2bd6022ddbc91fe7d2be9fb1e42c025e96fd426987`
-- 语料 SHA-256：`f33a39b48c60f51b750ec00f3f34f51c91c955db24c1493fabd7778142c2d0de`
-- 最终检索配置：`hybrid`，k=5；选择依据：开发集 Recall@5 {'bm25': 0.888889, 'dense': 0.666667, 'hybrid': 0.888889, 'rerank': 0.888889}
+- git 提交：`cce82841bdea8a7405ad5b13b5e78128408bb0ba`
+- 题集 SHA-256：`0feed998f5afa27db977ee7d9a8ceb000e57d29ab3d89ba1405b43074861ab21`
+- 场景集 SHA-256：`a09368c8357f76c479014598b0f3bfc3f5fcb6c35df2364d53b8ae81a68e458c`
+- 语料 SHA-256：`c2899d66f517c92473ae83a31a7a5e4ef540dbfd7be19f21d2f64eec72907553`
+- 最终检索配置：`hybrid`，k=5；选择依据：开发集 Recall@5 {'bm25': 0.888889, 'dense': 0.611111, 'hybrid': 0.944444, 'rerank': 0.944444}
 
 可重放命令：
 
 ```powershell
-.venv\Scripts\python.exe -m rf_copilot.evaluation.cli retrieval --mode hybrid --split test --out data/eval/runs/2026-11-06/retrieval_hybrid_test.json
-.venv\Scripts\python.exe -m rf_copilot.evaluation.cli answers --split test --out data/eval/runs/2026-11-06/answers_test.json
-.venv\Scripts\python.exe -m rf_copilot.evaluation.cli agent --repeats 3 --out data/eval/runs/2026-11-06/agent.json
-.venv\Scripts\python.exe -m rf_copilot.evaluation.benchmark --requests 50 --concurrency 1 4 8 --cache cold warm --duplicate-ratio 0.2 --base-url http://127.0.0.1:8011 --out data/eval/runs/2026-11-06/benchmark.json
-.venv\Scripts\python.exe -m rf_copilot.evaluation.cli report --runs data/eval/runs/2026-11-06 --out docs/project/evaluation.md
+.venv\Scripts\python.exe -m rf_copilot.evaluation.cli retrieval --mode hybrid --split test --out data/eval/runs/2026-11-27/retrieval_hybrid_test.json
+.venv\Scripts\python.exe -m rf_copilot.evaluation.cli answers --split test --out data/eval/runs/2026-11-27/answers_test.json
+.venv\Scripts\python.exe -m rf_copilot.evaluation.cli agent --repeats 3 --out data/eval/runs/2026-11-27/agent.json
+.venv\Scripts\python.exe -m rf_copilot.evaluation.benchmark --requests 50 --concurrency 1 4 8 --cache cold warm --duplicate-ratio 0.2 --base-url http://127.0.0.1:8011 --out data/eval/runs/2026-11-27/benchmark.json
+.venv\Scripts\python.exe -m rf_copilot.evaluation.cli report --runs data/eval/runs/2026-11-27 --out docs/project/evaluation.md
 ```
 
 > Agent 场景使用隔离的 `rf_copilot_test` 数据库；压测使用临时库 `rf_copilot_eval`（结束后删除）与 `QUEUE_PREFIX=rf:eval:queue`、`RESULT_PREFIX=rf:eval:result`，API 监听 127.0.0.1:8011。
 > 本机 Python 子进程对 `docs/project/` 的直接写入被环境权限拦截；实际生成时先写到 `outputs/evaluation.md`，再用 PowerShell 复制到 `docs/project/evaluation.md`，内容相同。
-> 工作树中的阶段一—五代码尚未提交，上面的 `git_sha` 是当前 HEAD，不是被测代码的提交号。
+> `git_sha` 是运行时的 HEAD；运行时工作树若有未提交改动，被测代码以随后的提交为准。
+> benchmark.json 不依赖语料和题集，沿用 `data/eval/runs/2026-11-06/` 的结果，本次未重跑。
+> drills.json 不依赖语料和题集，沿用 `data/eval/runs/2026-11-06/` 的结果，本次未重跑。
 
 ## 与设计目标的对照
 

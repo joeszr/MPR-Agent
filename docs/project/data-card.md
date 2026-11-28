@@ -8,7 +8,13 @@
 | 块数 | 7 |
 | 来源文档 | 2 篇项目说明：`project-sim-thresholds`（判定阈值）、`project-numerical-audit`（数值口径） |
 | 类型 | 全部 `project_note` |
-| SHA-256 | `f33a39b48c60f51b750ec00f3f34f51c91c955db24c1493fabd7778142c2d0de` |
+| SHA-256 | `c2899d66f517c92473ae83a31a7a5e4ef540dbfd7be19f21d2f64eec72907553`（2026-11-27 更正后；更正前为 `f33a39b4…`） |
+
+**2026-11-27 更正两条事实错误。** 两处都是代码修复之后语料没有跟着改，真实模型接入后照原文引用，才被发现：
+- `pn-audit`：原文说"HZW_HB 在 256QAM、较大 RB 分配下可能找不到有限输出功率"。这是 DFT 搜索误用 MP1 起点（-25 dB）造成的假象，修复后 DFT (120,12) 在 3.8 dB 通过。现改为说明起点、`no_valid_point` 的真实含义和这次修复。
+- `pn-output-power`：原文说"部分 HZW_HB、256QAM 分配"没有参考功率。实际上当前参数档对所有配置都没有标定参考功率，MPR 一律不计算。
+
+受影响的测试题 `test-a06`、`test-a16` 的 `required_facts` 同步改成新事实（题面不变）。场景 `cmp-incompatible` 原来靠提交 `engine-v2` 制造口径不一致，`engine_version` 限定为 `engine-v1` 后改为对比 CP 与 DFT（阈值档不同）。三份数据已重新冻结，评测在 `data/eval/runs/2026-11-27/` 重跑；2026-11-06 的运行结果原样保留。
 
 **没有 3GPP 规范原文。** 项目名里的「RF」指的是射频仿真，不是规范文本库；这 7 条说明是
 按 3GPP 的术语口径自写的项目内约定，引用时必须写明 `project-v1`，不能当成标准原文。
@@ -23,7 +29,7 @@
 | 题数 | 60（dev 30 / test 30） |
 | 语言 | 每种划分各 15 中 / 15 英 |
 | 类别 | answerable 36 / conditional 12 / no_answer 12 |
-| SHA-256 | `2891e5fad74401a059a28415b7b27e3cfc467d07940e86b0d1d00b7ab81e879a` |
+| SHA-256 | `0feed998f5afa27db977ee7d9a8ceb000e57d29ab3d89ba1405b43074861ab21`（2026-11-27 重新冻结） |
 
 **划分用途**：dev 只用来选检索配置（`data/eval/retrieval_config.json`），test 只跑一次并写进
 评测报告。改测试集会改变哈希，`rf_copilot.evaluation.cli report` 会拒绝生成报告。
@@ -43,7 +49,7 @@
 |---|---|
 | 文件 | `data/eval/scenarios.jsonl` |
 | 条目 | 20 个 Agent 场景（问答、提交、对比、非法参数、证据冲突、故障注入、提示注入） |
-| SHA-256 | `92d7066fa751d30ba92bac2bd6022ddbc91fe7d2be9fb1e42c025e96fd426987` |
+| SHA-256 | `a09368c8357f76c479014598b0f3bfc3f5fcb6c35df2364d53b8ae81a68e458c`（2026-11-27 重新冻结） |
 
 场景用隔离数据库运行，不写开发库；每个场景重复 3 次，报告里给出单次与三次全通过两个分母。
 

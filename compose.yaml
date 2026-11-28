@@ -14,6 +14,12 @@ x-backend: &backend
     LLM_API_KEY: ${LLM_API_KEY:-}
     LLM_MODEL: ${LLM_MODEL:-}
     LLM_UNIT_PRICE_PER_1M: ${LLM_UNIT_PRICE_PER_1M:-}
+    LLM_OUTPUT_PRICE_PER_1M: ${LLM_OUTPUT_PRICE_PER_1M:-}
+    LLM_MONTHLY_BUDGET: ${LLM_MONTHLY_BUDGET:-}
+    LLM_TEMPERATURE: ${LLM_TEMPERATURE:-}
+    LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-}
+    LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-}
+    LLM_EXTRA_BODY: ${LLM_EXTRA_BODY:-}
   volumes:
     - ./models:/app/models:ro
   restart: unless-stopped

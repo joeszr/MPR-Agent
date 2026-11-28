@@ -11,9 +11,13 @@ ROOT_URL = 'postgresql+psycopg://rf_copilot:secret@127.0.0.1:5432/rf_copilot'
 
 
 @pytest.fixture(autouse=True)
-def clean_env(monkeypatch):
+def clean_env(monkeypatch, tmp_path):
+    # Settings also reads ./.env; run from an empty directory so a developer's live
+    # configuration (e.g. RF_LLM_MODE=live in the project .env) cannot leak into these tests.
+    monkeypatch.chdir(tmp_path)
     for name in ('RF_LLM_MODE', 'LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL',
-                 'LLM_UNIT_PRICE_PER_1M'):
+                 'LLM_UNIT_PRICE_PER_1M', 'LLM_OUTPUT_PRICE_PER_1M', 'LLM_MONTHLY_BUDGET',
+                 'LLM_TEMPERATURE', 'LLM_MAX_TOKENS', 'LLM_TIMEOUT_S', 'LLM_EXTRA_BODY'):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv('DATABASE_URL', ROOT_URL)
 
@@ -82,8 +86,21 @@ def test_live_mode_accepts_complete_config(monkeypatch):
     monkeypatch.setenv('LLM_API_KEY', 'sk-test')
     monkeypatch.setenv('LLM_MODEL', 'demo-model')
     monkeypatch.setenv('LLM_UNIT_PRICE_PER_1M', '2.5')
+    monkeypatch.setenv('LLM_MONTHLY_BUDGET', '20')
     settings = Settings()
     assert settings.llm_mode == 'live' and settings.llm_model == 'demo-model'
+    assert settings.llm_temperature == 0.0 and settings.llm_max_tokens == 1024
+    assert settings.llm_timeout_s == 60.0
+
+
+def test_live_mode_requires_a_monthly_budget(monkeypatch):
+    monkeypatch.setenv('RF_LLM_MODE', 'live')
+    monkeypatch.setenv('LLM_BASE_URL', 'https://example.test/v1')
+    monkeypatch.setenv('LLM_API_KEY', 'sk-test')
+    monkeypatch.setenv('LLM_MODEL', 'demo-model')
+    monkeypatch.setenv('LLM_UNIT_PRICE_PER_1M', '2.5')
+    with pytest.raises(ValueError, match='LLM_MONTHLY_BUDGET'):
+        Settings()
 
 
 def test_unknown_mode_is_rejected(monkeypatch):
@@ -192,3 +209,14 @@ def test_shipped_script_is_valid_and_covers_the_demo_flow():
     assert script.rules, 'the shipped demo script must contain at least one rule'
     questions = [word for rule in script.rules for word in rule.match]
     assert {'EVM'} <= set(questions) or 'EVM' in ' '.join(questions)
+
+
+def test_extra_body_is_parsed_from_json(monkeypatch):
+    monkeypatch.setenv('LLM_EXTRA_BODY', '{"thinking": {"type": "disabled"}}')
+    assert Settings().llm_extra_body == {'thinking': {'type': 'disabled'}}
+
+
+def test_extra_body_cannot_set_client_owned_fields(monkeypatch):
+    monkeypatch.setenv('LLM_EXTRA_BODY', '{"tools": []}')
+    with pytest.raises(ValueError, match='must not set tools'):
+        Settings()

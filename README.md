@@ -113,10 +113,24 @@ RF_LLM_MODE=live
 LLM_BASE_URL=https://api.example.com/v1
 LLM_API_KEY=...
 LLM_MODEL=...
-LLM_UNIT_PRICE_PER_1M=2.5
+LLM_UNIT_PRICE_PER_1M=2.5      # 每 1M 输入 token 的价格
+LLM_MONTHLY_BUDGET=20          # 本月（UTC）花费上限，与价格同一币种
+# 可选：LLM_OUTPUT_PRICE_PER_1M（输出单价，不填则同输入）、
+#       LLM_TEMPERATURE=0、LLM_MAX_TOKENS=1024、LLM_TIMEOUT_S=60、
+#       LLM_EXTRA_BODY（服务商专有字段，JSON）
 ```
 
-四项缺任何一项，**启动就失败**并指出缺的是哪一项，不会等到第一次请求才 401。
+接 DeepSeek 时必须加 `LLM_EXTRA_BODY={"thinking": {"type": "disabled"}}`：它默认开启思考模式，
+而带 tools 的请求在思考模式下要求把每轮返回的 `reasoning_content` 原样传回，否则返回 400；
+本项目不回传这个字段。`.env.example` 末尾有一份完整的 DeepSeek 配置示例。
+
+五项必填缺任何一项，**启动就失败**并指出缺的是哪一项，不会等到第一次请求才 401。
+
+每次调用都记入 `llm_usage` 表（token、费用、会话）。调用前先按最坏情况（提示词每个字符算 1 个
+输入 token，加上 `LLM_MAX_TOKENS` 个输出 token）预留费用；本月已花费加上这次的最坏情况超过
+`LLM_MONTHLY_BUDGET` 就直接拒绝，不会发请求，Agent 返回 `budget_exhausted`。预留在 PostgreSQL
+advisory lock 下进行，并发请求也不会一起冲破上限。`GET /v1/meta` 返回本月已花费 `month_cost`。
+这是本项目侧的硬上限；服务商控制台的消费上限仍建议一起设置。
 
 ## 演示路线
 

@@ -69,3 +69,29 @@ def test_invalid_tool_argument_json_does_not_crash():
     reply = _ask(llm)
     assert reply.tool_calls[0].name == 'search_knowledge'
     assert reply.tool_calls[0].arguments == {}
+
+
+def test_request_carries_temperature_and_max_tokens():
+    import json
+    llm, calls = _client([httpx.Response(200, json=OK)])
+    _ask(llm)
+    body = json.loads(calls[0].content)
+    assert body['temperature'] == 0.0 and body['max_tokens'] == 1024
+
+
+def test_extra_body_is_sent_but_cannot_replace_the_conversation():
+    import json
+
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, json=OK)
+
+    llm = OpenAICompatibleClient(
+        'https://llm.invalid/v1', 'test-key', 'm', transport=httpx.MockTransport(handler),
+        extra_body={'thinking': {'type': 'disabled'}, 'model': 'other'})
+    _ask(llm)
+    body = json.loads(calls[0].content)
+    assert body['thinking'] == {'type': 'disabled'}
+    assert body['model'] == 'm' and body['messages'][0]['content'] == 'hi'

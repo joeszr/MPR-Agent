@@ -123,3 +123,18 @@ def test_new_session_id_is_returned(agent_service, final):
     response = service.handle(QuestionRequest(question='你好'))
     assert response.session_id
     assert response.status == 'answered'
+
+
+def test_llm_monthly_budget_stops_the_request(make_agent, session_id, tool_call):
+    from rf_copilot.llm.usage import LLMBudgetExceeded
+
+    service = make_agent([tool_call('search_knowledge', query='ACLR')])
+
+    def refuse(messages, tools=None):
+        raise LLMBudgetExceeded('monthly LLM budget 1 reached')
+
+    service.llm.complete = refuse
+    response = service.handle(QuestionRequest(session_id=session_id, question='ACLR 限值'))
+    assert response.status == 'budget_exhausted'
+    assert 'llm_monthly_budget_exhausted' in response.flags
+    assert response.trace_ids == []

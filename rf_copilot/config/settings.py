@@ -1,9 +1,13 @@
 """Environment-backed service configuration."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Request fields the client always sets itself; LLM_EXTRA_BODY may not override them.
+_CLIENT_OWNED_FIELDS = frozenset({'model', 'messages', 'tools', 'stream'})
 
 
 class Settings(BaseSettings):
@@ -42,11 +46,27 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_api_key: str | None = None
     llm_model: str | None = None
+    # Price per 1M input tokens; output tokens use llm_output_price_per_1m when the provider
+    # prices them differently. Both are in the same currency as llm_monthly_budget.
     llm_unit_price_per_1m: float | None = Field(default=None, gt=0)
+    llm_output_price_per_1m: float | None = Field(default=None, gt=0)
+    # Hard cap on month-to-date spend (UTC calendar month); live calls are refused beyond it.
+    llm_monthly_budget: float | None = Field(default=None, gt=0)
+    llm_temperature: float = Field(default=0.0, ge=0, le=2)
+    llm_max_tokens: int = Field(default=1024, gt=0, le=32768)
+    llm_timeout_s: float = Field(default=60.0, gt=0, le=600)
+    # Provider-specific request fields, given as JSON. DeepSeek needs
+    # LLM_EXTRA_BODY={"thinking": {"type": "disabled"}}: its default thinking mode requires
+    # reasoning_content to be sent back on every later request that carries tools.
+    llm_extra_body: dict[str, Any] | None = None
 
     @model_validator(mode='after')
     def validate_llm_mode(self):
         """Fail at startup, not on the first request, when live mode is under-configured."""
+        reserved = sorted(set(self.llm_extra_body or {}) & _CLIENT_OWNED_FIELDS)
+        if reserved:
+            raise ValueError(f"LLM_EXTRA_BODY must not set {', '.join(reserved)}; "
+                             'they are set by the client')
         if self.llm_mode != 'live':
             return self
         required = {
@@ -54,6 +74,7 @@ class Settings(BaseSettings):
             'LLM_API_KEY': self.llm_api_key,
             'LLM_MODEL': self.llm_model,
             'LLM_UNIT_PRICE_PER_1M': self.llm_unit_price_per_1m,
+            'LLM_MONTHLY_BUDGET': self.llm_monthly_budget,
         }
         missing = [name for name, value in required.items() if value is None or value == '']
         if missing:

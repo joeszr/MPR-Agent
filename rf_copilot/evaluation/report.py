@@ -26,10 +26,13 @@ def build_report(runs: Path, out: Path, questions_path: Path,
                   for mode in ('dense', 'bm25', 'hybrid', 'rerank')) if item}
     answers = _load(runs / 'answers_test.json')
     agent = _load(runs / 'agent.json')
-    benchmark = _load(runs / 'benchmark.json')
-    drills = _load(runs / 'drills.json')
+    benchmark, benchmark_from = _load_latest(runs, 'benchmark.json')
+    drills, drills_from = _load_latest(runs, 'drills.json')
+    borrowed = {name: source for name, source in
+                (('benchmark.json', benchmark_from), ('drills.json', drills_from))
+                if source is not None and source != runs.name}
     config = _load(questions_path.parent / 'retrieval_config.json') or {}
-    lines = _header(frozen, retrieval, answers, agent, config)
+    lines = _header(frozen, retrieval, answers, agent, config, runs.name, borrowed)
     corpus = ROOT / 'data' / 'knowledge' / 'chunks.jsonl'
     corpus_size = (sum(1 for line in corpus.read_text(encoding='utf-8').splitlines()
                        if line.strip() and not line.startswith('#')) if corpus.exists() else None)
@@ -48,7 +51,8 @@ def build_report(runs: Path, out: Path, questions_path: Path,
 
 
 def _header(frozen: dict, retrieval: dict, answers: dict, agent: dict,
-            config: dict) -> list[str]:
+            config: dict, run: str = '2026-11-06',
+            borrowed: dict[str, str] | None = None) -> list[str]:
     sample = next(iter(retrieval.values()), None) or answers or agent or {}
     return [
         '# RF Copilot 评测报告',
@@ -58,7 +62,7 @@ def _header(frozen: dict, retrieval: dict, answers: dict, agent: dict,
         '',
         '## 环境与数据',
         '',
-        f'- 运行时间：2026-11-06（Asia/Singapore）',
+        f'- 运行时间：{run}（Asia/Singapore）',
         f"- Python：{sys.version.split()[0]}；平台：{platform.platform()}；"
         f"CPU 核心：{os.cpu_count()}",
         f"- git 提交：`{sample.get('git_sha', 'unknown')}`",
@@ -72,24 +76,26 @@ def _header(frozen: dict, retrieval: dict, answers: dict, agent: dict,
         '',
         '```powershell',
         '.venv\\Scripts\\python.exe -m rf_copilot.evaluation.cli retrieval '
-        '--mode hybrid --split test --out data/eval/runs/2026-11-06/retrieval_hybrid_test.json',
+        f'--mode hybrid --split test --out data/eval/runs/{run}/retrieval_hybrid_test.json',
         '.venv\\Scripts\\python.exe -m rf_copilot.evaluation.cli answers '
-        '--split test --out data/eval/runs/2026-11-06/answers_test.json',
+        f'--split test --out data/eval/runs/{run}/answers_test.json',
         '.venv\\Scripts\\python.exe -m rf_copilot.evaluation.cli agent '
-        '--repeats 3 --out data/eval/runs/2026-11-06/agent.json',
+        f'--repeats 3 --out data/eval/runs/{run}/agent.json',
         '.venv\\Scripts\\python.exe -m rf_copilot.evaluation.benchmark '
         '--requests 50 --concurrency 1 4 8 --cache cold warm --duplicate-ratio 0.2 '
         '--base-url http://127.0.0.1:8011 '
-        '--out data/eval/runs/2026-11-06/benchmark.json',
+        f'--out data/eval/runs/{run}/benchmark.json',
         '.venv\\Scripts\\python.exe -m rf_copilot.evaluation.cli report '
-        '--runs data/eval/runs/2026-11-06 --out docs/project/evaluation.md',
+        f'--runs data/eval/runs/{run} --out docs/project/evaluation.md',
         '```',
         '',
         '> Agent 场景使用隔离的 `rf_copilot_test` 数据库；压测使用临时库 `rf_copilot_eval`（结束后删除）'
         '与 `QUEUE_PREFIX=rf:eval:queue`、`RESULT_PREFIX=rf:eval:result`，API 监听 127.0.0.1:8011。',
         '> 本机 Python 子进程对 `docs/project/` 的直接写入被环境权限拦截；实际生成时先写到'
         ' `outputs/evaluation.md`，再用 PowerShell 复制到 `docs/project/evaluation.md`，内容相同。',
-        '> 工作树中的阶段一—五代码尚未提交，上面的 `git_sha` 是当前 HEAD，不是被测代码的提交号。',
+        '> `git_sha` 是运行时的 HEAD；运行时工作树若有未提交改动，被测代码以随后的提交为准。',
+        *([f'> {name} 不依赖语料和题集，沿用 `data/eval/runs/{source}/` 的结果，本次未重跑。'
+           for name, source in sorted((borrowed or {}).items())]),
         '',
     ]
 
@@ -331,8 +337,20 @@ def _hashes_match(frozen_path: Path, questions_path: Path,
         return False
     frozen = json.loads(frozen_path.read_text(encoding='utf-8'))
     from .dataset import dataset_hash
+    corpus = ROOT / 'data' / 'knowledge' / 'chunks.jsonl'
     return (frozen.get('questions_sha256') == dataset_hash(questions_path)
-            and frozen.get('scenarios_sha256') == dataset_hash(scenarios_path))
+            and frozen.get('scenarios_sha256') == dataset_hash(scenarios_path)
+            and frozen.get('corpus_sha256') == dataset_hash(corpus))
+
+
+def _load_latest(runs: Path, name: str) -> tuple[dict | None, str | None]:
+    """This run's file, else the newest earlier run's (for corpus-independent results)."""
+    if (runs / name).exists():
+        return _load(runs / name), runs.name
+    earlier = sorted((item for item in runs.parent.iterdir()
+                      if item.is_dir() and item.name < runs.name and (item / name).exists()),
+                     key=lambda item: item.name)
+    return (_load(earlier[-1] / name), earlier[-1].name) if earlier else (None, None)
 
 
 def _load(path: Path) -> dict | None:

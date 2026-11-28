@@ -21,6 +21,7 @@ from rf_copilot.config.settings import Settings
 from rf_copilot.jobs.service import ExperimentService
 from rf_copilot.llm.client import LLMClient, Message, OpenAICompatibleClient, ToolCall
 from rf_copilot.llm.mock import MockLLM, load_script
+from rf_copilot.llm.usage import LLMBudgetExceeded, MeteredLLM, UsageLedger, current_session
 from rf_copilot.rag.answer import Answer, Citation
 from rf_copilot.rag.retrieve import Retriever, load_chunks
 from .models import AgentSession
@@ -85,6 +86,7 @@ class AgentService:
         token = uuid4()
         self._acquire(session_id, token)
         runner: ToolRunner | None = None
+        session_token = current_session.set(session_id)
         try:
             runner = self._runner_factory(session_id)
             state = self._graph.invoke(
@@ -96,6 +98,7 @@ class AgentService:
                                  trace_ids=list(getattr(runner, 'trace_ids', None) or []),
                                  flags=['agent_failed'])
         finally:
+            current_session.reset(session_token)
             self._release(session_id, token)
         return _response(session_id, state, runner)
 
@@ -154,6 +157,11 @@ class AgentService:
         messages += [Message.model_validate(item) for item in state.get('messages', [])]
         try:
             reply = self._llm.complete(messages, TOOL_SPECS)
+        except LLMBudgetExceeded as exc:
+            logger.warning('llm monthly budget reached: %s', exc)
+            return {'status': 'budget_exhausted', 'llm_error': str(exc)[:200],
+                    'flags': list(state.get('flags') or []) + ['llm_monthly_budget_exhausted'],
+                    'final_text': '本月模型调用预算已用完，未调用模型。'}
         except Exception as exc:
             logger.exception('llm decision failed')
             return {'status': 'error', 'llm_error': str(exc)[:200],
@@ -381,8 +389,13 @@ def build_agent(settings: Settings, session_factory: sessionmaker,
     if settings.llm_mode == 'live':
         if not (settings.llm_base_url and settings.llm_api_key and settings.llm_model):
             return None
-        llm = OpenAICompatibleClient(settings.llm_base_url, settings.llm_api_key,
-                                     settings.llm_model)
+        client = OpenAICompatibleClient(
+            settings.llm_base_url, settings.llm_api_key, settings.llm_model,
+            timeout_s=settings.llm_timeout_s, temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens, extra_body=settings.llm_extra_body)
+        ledger = UsageLedger(session_factory, settings.llm_unit_price_per_1m,
+                             settings.llm_output_price_per_1m, settings.llm_monthly_budget)
+        llm = MeteredLLM(client, ledger, settings.llm_model, settings.llm_max_tokens)
     else:
         llm = MockLLM(load_script(settings.mock_script_path))
     chunks = load_chunks(corpus_path) if corpus_path and corpus_path.exists() else []

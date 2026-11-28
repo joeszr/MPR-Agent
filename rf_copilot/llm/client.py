@@ -49,9 +49,22 @@ class LLMClient(Protocol):
 class OpenAICompatibleClient:
     """Minimal ``/chat/completions`` client; retries timeouts, 429 and 5xx once."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout_s: float = 30,
-                 max_retries: int = 1, transport: httpx.BaseTransport | None = None):
+    @property
+    def model(self) -> str:
+        return self._model
+
+    @property
+    def max_tokens(self) -> int:
+        return self._max_tokens
+
+    def __init__(self, base_url: str, api_key: str, model: str, timeout_s: float = 60,
+                 max_retries: int = 1, transport: httpx.BaseTransport | None = None,
+                 temperature: float = 0.0, max_tokens: int = 1024,
+                 extra_body: dict[str, Any] | None = None):
         self._model = model
+        self._extra_body = dict(extra_body or {})
+        self._temperature = temperature
+        self._max_tokens = max_tokens
         self._max_retries = max(0, max_retries)
         self._client = httpx.Client(
             base_url=base_url.rstrip('/'), timeout=timeout_s, transport=transport,
@@ -61,7 +74,14 @@ class OpenAICompatibleClient:
         payload: dict[str, Any] = {
             'model': self._model,
             'messages': [_message_payload(message) for message in messages],
+            # Deterministic decisions and a bounded reply: the budget check relies on
+            # max_tokens to bound what one call can cost.
+            'temperature': self._temperature,
+            'max_tokens': self._max_tokens,
         }
+        # Provider-specific fields (e.g. DeepSeek's thinking switch) go first so the
+        # conversation and tool list below can never be replaced by configuration.
+        payload = {**self._extra_body, **payload}
         if tools:
             payload['tools'] = tools
         response = self._post(payload)

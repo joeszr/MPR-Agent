@@ -13,4 +13,12 @@ def meta(request: Request) -> dict[str, object]:
     if mode == 'live':
         payload['model'] = settings.llm_model
         payload['unit_price_per_1m'] = settings.llm_unit_price_per_1m
+        payload['monthly_budget'] = settings.llm_monthly_budget
+        agent = getattr(request.app.state, 'agent', None)
+        ledger = getattr(getattr(agent, 'llm', None), 'ledger', None)
+        if ledger is not None:
+            try:
+                payload['month_cost'] = round(ledger.month_cost(), 6)
+            except Exception:  # meta must stay up even if the ledger query fails
+                payload['month_cost'] = None
     return payload
