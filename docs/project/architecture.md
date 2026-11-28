@@ -15,7 +15,7 @@ flowchart LR
     S["scheduler: 补投与超时"] --> RD
     S --> PG
     M["migrate: alembic 一次性"] --> PG
-    API -.阶段三接入后.-> QD[("qdrant: 向量库")]
+    API --> QD[("qdrant: 版本化向量集合")]
     AG["agent: 有界工具调用"] --> PG
     AG --> RD
 ```
@@ -63,6 +63,8 @@ sequenceDiagram
 | 数值一致 | 模型会编造带单位的数字 | 回答里带单位的数值必须能在工具结果、检索原文或用户问题里找到，否则替换成「见上表」并记 flag | 合法但三处都没有出现的数字也会被替换 | `tests/agent/test_report.py::test_numbers_must_come_from_tools`、`test_numbers_in_retrieved_text_and_question_are_supported`、`test_clause_numbers_are_not_extracted` |
 | 注入防御 | 检索文本可能包含指令 | 检索结果只当数据；工具白名单与参数校验在服务端 | 无法利用文档里的"更好建议" | `tests/agent/test_workflow.py::test_injected_doc_cannot_call_unlisted_tool` |
 | 检索融合 | 小语料上向量检索不稳定 | 应用层混合（BM25 + 稠密），而不是依赖向量库原生融合 | 融合权重和候选集要自己维护 | 评测报告「检索消融」：hybrid 0.889（16.00/18） |
+| 检索部署 | 模型、向量库、本地语料任何一样缺失都不该让 API 不可用 | 建索引在宿主 GPU，查询编码在容器 CPU；集合名带 `IndexVersion` 后缀；缺什么就退回 BM25 并写明原因 | 镜像从 697 MB 涨到 2.64 GB；默认不开重排：容器 CPU 上 hybrid p95 0.21 s、rerank p95 4.6 s（7 个候选） | `tests/rag/test_runtime.py::test_clean_clone_degrades_to_bm25`、`test_stale_index_is_not_used`；`tests/rag/test_retrieve.py::test_dense_failure_degrades_to_bm25` |
+| 规范原文 | 仓库公开，3GPP 原文复制需书面许可 | 原文与规范块只在本地，容器只读挂载，CI 拦截被跟踪的原文 | 干净 clone 只有 7 条项目说明 | `.github/workflows/ci.yml` 的 `check_public_docs` 第二步；`tests/rag/test_corpus.py::test_missing_local_file_is_skipped` |
 | 模型费用 | live 模式下调用量和花费不受控 | 每次调用先在 advisory lock 下按最坏情况预留费用，超过月度预算就拒绝；调用后按服务商返回的 usage 结算，缺 usage 时保留估算 | 估算偏保守，预算会比实际花费更早用完 | `tests/llm/test_usage.py::test_call_is_refused_before_reaching_the_model_when_budget_is_spent`、`test_concurrent_reservations_never_overshoot_the_budget` |
 | 演示模式 | 现场没有 API key 也要能演示 | 脚本化 LLM，替换的只有"决策"这一步 | 回答质量不代表真实模型 | `tests/llm/test_mock.py::test_mock_mode_needs_no_llm_config`、`tests/agent/test_mock_mode.py::test_mock_answer_is_built_from_real_retrieval` |
 | 演示界面 | 前端容易绕过 API 直接读库 | 只允许 HTTP 调用，源码禁止 import 后端 | 界面能展示的信息受 API 限制 | `tests/delivery/test_demo_static.py::test_demo_uses_http_only` |
@@ -71,8 +73,8 @@ sequenceDiagram
 ## 4. 已知边界
 
 - **没有鉴权**：服务只绑 127.0.0.1，不要公网暴露。
-- **语料只有 7 条项目说明**：没有合法获取的 3GPP 规范原文，结论只适用这份语料。
-- **阶段三的向量链路未接入**：当前 `dense`／`rerank` 是确定性基线（哈希词袋、词面重排），`qdrant` 服务在 compose 里但没有任何代码读它。
-- **模型权重未下载**：`models/` 为空，`python -m rf_copilot.rag.models download` 需要先在 `data/models/manifest.json` 里填固定的 commit sha。
+- **规范语料只在本机**：TS 38.101-1 原文和规范块不进 Git；没有本地语料时检索只覆盖 7 条项目说明。
+- **重排默认关闭**：见上表「检索部署」。
+- **模型权重不进 Git**：`models/` 由 `python -m rf_copilot.rag.models download` 按固定 revision 下载并逐文件校验。
 - **Agent 评测用脚本化模型**：验证的是白名单、预算、租约、状态与注入防御，不是真实模型的工具选择质量。
 - **单机压测**：延迟不可迁移，只能看冷/热缓存与并发档位的相对关系。

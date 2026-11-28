@@ -25,6 +25,8 @@ def test_http_worker_scheduler_result(repo, test_database_url, redis_client,
         'DATABASE_URL': test_database_url,
         'QUEUE_PREFIX': f'{redis_prefix}:queue',
         'RESULT_PREFIX': f'{redis_prefix}:result',
+        # The job pipeline is under test, not retrieval: loading BGE-M3 takes ~40 s.
+        'RETRIEVAL_MODE': 'bm25',
     }
     # Temporary output lives on E and is automatically removed, even on failure.
     with tempfile.TemporaryDirectory(prefix='.task4-', dir=ROOT) as temp_dir, \

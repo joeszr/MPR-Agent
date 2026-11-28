@@ -94,15 +94,28 @@ $env:RF_API_URL = "http://127.0.0.1:8000"
 `models/`，都在 E 盘本项目下；Compose 部署用 `POSTGRES_DATA_DIR` / `QDRANT_DATA_DIR`
 两个变量把数据卷固定在同一个盘上。这些目录都不进 Git。
 
-### 模型
+### 模型与检索索引
 
-`models/` 是空的，也没有进 Git（几 GB，CI 也不下载）。当前检索走的是确定性本地实现，
-不读模型权重。只在接回阶段三的向量链路时才需要：
+检索默认是 **hybrid**（BM25 + BGE-M3 稠密，RRF 融合）。缺什么就自动退回 BM25，并在
+`/v1/meta` 的 `retrieval.warnings` 和每次检索结果里写明原因（`models_missing`、
+`qdrant_unreachable`、`index_missing`），不会报 500。干净 clone 就是这个状态。
+
+启用稠密检索：
 
 ```bash
-# 先在 data/models/manifest.json 里把 revision 填成固定的 40 位 commit sha
+# 1) 下载固定 revision 的 BGE-M3 与重排模型到 models/（约 4.6 GB，逐文件校验哈希）
 python -m rf_copilot.rag.models download --target models
+# 2) 宿主机装 GPU 依赖后建索引（集合名由语料哈希、模型 revision、块长决定）
+pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cu126
+pip install -e ".[rag]"
+python -m rf_copilot.rag.ingest --device cuda --chunk-tokens 250
+# 3) 重启 api；容器在 CPU 上编码查询
+docker compose up -d --wait
 ```
+
+语料或模型变了就要重新跑第 2 步：旧集合不会被读，`/v1/meta` 会显示 `index_missing`。
+`RETRIEVAL_MODE=rerank` 打开交叉编码器重排，但容器 CPU 上 p95 约 4.6 秒，默认不开。
+规范原文和规范块只在本地，见 [data-card](docs/project/data-card.md) 第 1.1 节。
 
 下载时按文件逐一校验 SHA-256，哈希不对就丢弃并报错，不会静默使用半个文件。
 
@@ -175,8 +188,7 @@ mock 模式演示时，界面顶部会常驻「演示模式：回答由脚本生
 ## 局限与下一步
 
 - **不符合 3GPP 认证**：语料是 7 条自写项目说明，没有规范原文，结论只适用于这份语料。
-- **阶段三的向量链路未接入**：`dense`／`rerank` 是确定性基线，`qdrant` 服务在
-  compose 里但没有代码读它。
+- **重排默认关闭**：交叉编码器在容器 CPU 上太慢（p95 约 4.6 秒），默认用 hybrid。
 - **单用户、没有鉴权**：只能在本机跑。
 - **题集只有 30 道测试题**：差一道就是 3.3 个百分点，报告给出区间而不给单一分数。
 - **Agent 评测用脚本化模型**：验证的是白名单、预算、租约与注入防御，不是真实模型的工具选择质量。
